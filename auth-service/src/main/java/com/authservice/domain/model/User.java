@@ -26,7 +26,7 @@ public class User {
     private User(UUID authUserId,Instant updatedAt, String username, String password, String email, Boolean active, Instant createdAt, Instant desactivatedAt, Instant activatedAt, String profilePhoto,  Set<Integer> idsRoles) {
         this.authUserId = (authUserId != null) ? authUserId : UuidCreator.getTimeOrderedEpoch();
         this.username = verifyUsername(username);
-        this.password = verifyPassword(password);
+        this.password = password;
         this.email = verifyEmail(email);
         this.active = (active != null) ? active : true;
         this.createdAt = (createdAt != null) ? createdAt : Instant.now();
@@ -38,17 +38,6 @@ public class User {
     }
 
 
-    private String verifyPassword(String password) {
-        if (password.length() < 8) {
-            throw new IllegalArgumentException("Password length must be at least 8 characters");
-        }
-
-        if (password.isBlank()) {
-            throw new IllegalArgumentException("Password cannot be blank");
-        }
-
-        return password;
-    }
     private String verifyEmail(String email) {
         if (email.isBlank()) {
             throw new IllegalArgumentException("Email cannot be blank");

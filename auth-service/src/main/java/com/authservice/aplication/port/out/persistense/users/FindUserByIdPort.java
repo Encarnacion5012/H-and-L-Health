@@ -1,4 +1,4 @@
-package com.authservice.aplication.port.out.persistense;
+package com.authservice.aplication.port.out.persistense.users;
 
 import com.authservice.aplication.dto.results.UserResult;
 

@@ -13,7 +13,8 @@ public interface UserPersistenceMapper {
 
 
     @Mapping(target = "roles", ignore = true)
-    UserEntity fromUserDomainToUserEntity(User user);
+    @Mapping(target = "password", source = "encryptedPassword")
+    UserEntity fromUserDomainToUserEntity(User user,  String encryptedPassword);
 
 
     @Mapping(target = "profile_photo", source = "userEntity.profilePhoto")

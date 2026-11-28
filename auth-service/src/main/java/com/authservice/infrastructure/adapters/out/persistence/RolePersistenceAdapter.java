@@ -1,8 +1,8 @@
 package com.authservice.infrastructure.adapters.out.persistence;
 
 import com.authservice.aplication.dto.results.RoleResult;
-import com.authservice.aplication.port.out.persistense.CreateRolePort;
-import com.authservice.aplication.port.out.persistense.FindRoleByIdPort;
+import com.authservice.aplication.port.out.persistense.role.CreateRolePort;
+import com.authservice.aplication.port.out.persistense.role.FindRoleByIdPort;
 import com.authservice.domain.model.Role;
 import com.authservice.infrastructure.adapters.out.persistence.entity.RoleEntity;
 import com.authservice.infrastructure.adapters.out.persistence.mapper.RolePersistenceMapper;

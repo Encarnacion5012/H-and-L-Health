@@ -2,7 +2,7 @@ package com.authservice.aplication.dto.commands;
 
 import org.hibernate.query.SortDirection;
 
-public record PageRequestCommand(
+public record PageQueryCommand(
 
 
         int page,
@@ -11,7 +11,7 @@ public record PageRequestCommand(
         SortDirection sortDirection
 ) {
 
-    public PageRequestCommand{
+    public PageQueryCommand {
         if (page < 0) {
             throw new IllegalArgumentException("Page number must be greater than zero");
         }

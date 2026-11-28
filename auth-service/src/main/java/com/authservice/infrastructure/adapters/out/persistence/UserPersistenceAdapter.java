@@ -1,7 +1,7 @@
 package com.authservice.infrastructure.adapters.out.persistence;
 
 import com.authservice.aplication.dto.results.UserResult;
-import com.authservice.aplication.port.out.persistense.*;
+import com.authservice.aplication.port.out.persistense.users.*;
 import com.authservice.domain.model.Role_Name;
 import com.authservice.domain.model.User;
 import com.authservice.infrastructure.adapters.out.persistence.entity.RoleEntity;
@@ -25,15 +25,15 @@ public class UserPersistenceAdapter implements
         ActivateUserPort,
         CreateDoctorPort,
         CreatePatientPort,
-        ExistByEmailPort,
-        ExistByUsernamePort
+        ExistUserByEmailPort,
+        ExistUserByUsernamePort
 {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final UserPersistenceMapper userPersistenceMapper;
 
     @Override
-    public void createUser(User user) {
+    public void createUser(User user, String encryptedPassword) {
         UserEntity userEntity = userPersistenceMapper.fromUserDomainToUserEntity(user);
 
         Set<RoleEntity> roles = roleRepository.findAllByRoleIdIn(user.getIdsRoles());
@@ -70,7 +70,7 @@ public class UserPersistenceAdapter implements
     }
 
     @Override
-    public void createDoctor(User user) {
+    public void createDoctor(User user, String encryptedPassword) {
         UserEntity userEntity = userPersistenceMapper.fromUserDomainToUserEntity(user);
         RoleEntity roleEntity = roleRepository.findByRoleName(Role_Name.DOCTOR)
                 .orElseThrow(()->  new EntityNotFoundException("Role not found with name: " + Role_Name.DOCTOR.name()));
@@ -81,7 +81,7 @@ public class UserPersistenceAdapter implements
     }
 
     @Override
-    public void createPatient(User user) {
+    public void createPatient(User user, String encryptedPassword) {
         UserEntity userEntity = userPersistenceMapper.fromUserDomainToUserEntity(user);
         RoleEntity roleEntity = roleRepository.findByRoleName(Role_Name.PATIENT)
                 .orElseThrow(()->  new EntityNotFoundException("Role not found with name: " + Role_Name.PATIENT.name()));

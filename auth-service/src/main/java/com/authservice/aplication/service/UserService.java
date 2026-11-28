@@ -9,10 +9,9 @@ import com.authservice.aplication.port.in.*;
 import com.authservice.aplication.port.out.kafka.SendDoctorRegisterEventPort;
 import com.authservice.aplication.port.out.kafka.SendPatientRegisteredEventPort;
 import com.authservice.aplication.port.out.kafka.SendUserRegisteredEventPort;
+import com.authservice.aplication.port.out.persistense.users.*;
 import com.authservice.aplication.port.out.security.EncryptPasswordPort;
-import com.authservice.aplication.port.out.persistense.*;
 import com.authservice.aplication.validator.fieldExist.ValidateFieldsExistence;
-import com.authservice.domain.exception.DuplicatedResourceException;
 import com.authservice.domain.model.User;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -54,11 +53,6 @@ public class UserService implements
     @Override
     @Transactional
     public void executeCreateDoctor(CreateDoctorCommand createDoctorCommand) {
-
-        String encryptedPassword = encryptPasswordPort.encryptPassword(createDoctorCommand.generalUserData().password());
-
-        User user = userAplicationMapper.createUserFromCreateDoctorCommand(createDoctorCommand, encryptedPassword);
-
         validateFieldsExistences.forEach(v-> v.validateFieldsExistence(
                 createDoctorCommand.generalUserData().email(),
                 createDoctorCommand.generalUserData().username()
@@ -66,44 +60,55 @@ public class UserService implements
 
 
 
+        User user = userAplicationMapper.createUserFromCreateDoctorCommand(createDoctorCommand);
+
+        String encryptedPassword = encryptPasswordPort.encryptPassword(createDoctorCommand.generalUserData().password());
+
+
+
         //REcuerda cooregir los violate constraint exeption
+        createDoctorPort.createDoctor(user, encryptedPassword);
 
         sendDoctorRegisterEventPort.sendDoctorRegisterEvent(user.getAuthUserId(),user.getCreatedAt(),  createDoctorCommand);
 
-        createDoctorPort.createDoctor(user);
+
     }
 
     @Override
     @Transactional
     public void executeCreateGeneralUser(CreateGenralUserWithRoleCommand createGenralUserWithRoleCommand) {
-        String encryptedPassword = encryptPasswordPort.encryptPassword(createGenralUserWithRoleCommand.password());
-        User user = userAplicationMapper.createUserFromCreateGeneralUserCommandWithRole(createGenralUserWithRoleCommand, encryptedPassword);
-
         validateFieldsExistences.forEach(v-> v.validateFieldsExistence(
                 createGenralUserWithRoleCommand.email(),
                 createGenralUserWithRoleCommand.username()
         ));
 
+        User user = userAplicationMapper.createUserFromCreateGeneralUserCommandWithRole(createGenralUserWithRoleCommand);
+        String encryptedPassword = encryptPasswordPort.encryptPassword(createGenralUserWithRoleCommand.password());
 
 
+        createUserGeneralPort.createUser(user, encryptedPassword);
         sendUserRegisteredEventPort.sendUserRegisteredEvent(UUID.randomUUID(), user.getCreatedAt(), createGenralUserWithRoleCommand);
-        createUserGeneralPort.createUser(user);
+
     }
     @Transactional
     @Override
     public void executeCreatePatient(CreatePatientCommand createPatientCommand) {
-        String encryptedPassword = encryptPasswordPort.encryptPassword(createPatientCommand.generalUserData().password());
-        User user = userAplicationMapper.createUserFromCreatePatientCommand(createPatientCommand, encryptedPassword);
-
         validateFieldsExistences.forEach(v-> v.validateFieldsExistence(
                 createPatientCommand.generalUserData().email(),
                 createPatientCommand.generalUserData().username()
         ));
 
 
-        createPatientPort.createPatient(user);
+
+        User user = userAplicationMapper.createUserFromCreatePatientCommand(createPatientCommand);
+        String encryptedPassword = encryptPasswordPort.encryptPassword(createPatientCommand.generalUserData().password());
+
 
         sendPatientRegisteredEventPort.sendPatientRegisteredEvent(user.getAuthUserId(),user.getCreatedAt(), createPatientCommand);
+
+        createPatientPort.createPatient(user, encryptedPassword);
+
+
     }
 
 
