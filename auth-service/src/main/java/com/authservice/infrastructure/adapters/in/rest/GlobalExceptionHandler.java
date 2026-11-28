@@ -12,6 +12,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.net.URI;
@@ -124,5 +125,46 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setType(URI.create("https://klhealth.do/errors/internal-error"));
         problem.setProperty("timestamp", Instant.now());
         return problem;
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleHandlerMethodValidationException(
+            HandlerMethodValidationException ex,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+
+        Map<String, String> fieldErrors = ex.getParameterValidationResults().stream()
+                .flatMap(result -> result.getResolvableErrors().stream().map(err -> {
+                    String field = (err instanceof FieldError fe)
+                            ? fe.getField()
+                            : (result.getMethodParameter().getParameterName() != null
+                               ? result.getMethodParameter().getParameterName()
+                               : "parameter");
+                    String message = err.getDefaultMessage() != null ? err.getDefaultMessage() : "Invalid value";
+                    return Map.entry(field, message);
+                }))
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue,
+                        (existing, replacement) -> existing
+                ));
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "One or more request parameters are invalid."
+        );
+        problem.setTitle("Validation error");
+        problem.setType(URI.create("https://klhealth.do/errors/validation-error"));
+        problem.setProperty("errors", fieldErrors);
+        problem.setProperty("timestamp", Instant.now());
+
+        return ResponseEntity.badRequest().body(problem);
+    }
+
+    private String extractFieldName(String propertyPath) {
+        // Convierte rutas como "executeCreateGeneralUser.command.email" -> "email"
+        int lastDot = propertyPath.lastIndexOf('.');
+        return (lastDot != -1) ? propertyPath.substring(lastDot + 1) : propertyPath;
     }
 }

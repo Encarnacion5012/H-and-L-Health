@@ -1,6 +1,7 @@
 package com.authservice.infrastructure.adapters.out.persistence;
 
 import com.authservice.aplication.dto.commands.PageQueryCommand;
+import com.authservice.aplication.dto.commands.UpdateUserCommand;
 import com.authservice.aplication.dto.results.PageResult;
 import com.authservice.aplication.dto.results.UserResult;
 import com.authservice.aplication.port.out.persistense.users.*;
@@ -35,7 +36,8 @@ public class UserPersistenceAdapter implements
         ExistUserByEmailPort,
         ExistUserByUsernamePort,
         FindAllUsersPort,
-        FindAllActivedUsersPort
+        FindAllActivedUsersPort,
+        UpdateUserPort
 
 {
     private final UserRepository userRepository;
@@ -99,6 +101,14 @@ public class UserPersistenceAdapter implements
         userEntity.relationshipHelperUserRoleEntity(Set.of(roleEntity));
 
         userRepository.save(userEntity);
+    }
+
+    @Override
+    public void updateUser(String encryptedPassword, UUID authUserId, UpdateUserCommand command) {
+        UserEntity userEntity = userRepository.findByAuthUserIdAndActiveTrue(authUserId)
+                .orElseThrow(()-> new EntityNotFoundException("User not found with id: " + authUserId));
+
+        userPersistenceMapper.updateUserFromUpdateCommand(command, encryptedPassword, userEntity);
     }
 
     @Override

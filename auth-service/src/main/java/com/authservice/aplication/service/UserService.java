@@ -1,9 +1,6 @@
 package com.authservice.aplication.service;
 
-import com.authservice.aplication.dto.commands.CreateDoctorCommand;
-import com.authservice.aplication.dto.commands.CreateGenralUserWithRoleCommand;
-import com.authservice.aplication.dto.commands.CreatePatientCommand;
-import com.authservice.aplication.dto.commands.PageQueryCommand;
+import com.authservice.aplication.dto.commands.*;
 import com.authservice.aplication.dto.results.PageResult;
 import com.authservice.aplication.dto.results.UserResult;
 import com.authservice.aplication.mapper.UserAplicationMapper;
@@ -32,7 +29,8 @@ public class UserService implements
         DesactivateUserUseCase,
         FindUserByIdUseCase,
         FindAllActivatedUsersUseCase,
-        FindAllUsersUseCase
+        FindAllUsersUseCase,
+        UpdateUserUseCase
 
 {
 
@@ -50,6 +48,7 @@ public class UserService implements
     private final List<ValidateFieldsExistence> validateFieldsExistences;
     private final FindAllActivedUsersPort findAllActivedUsersPort;
     private final FindAllUsersPort findAllUsersPort;
+    private final UpdateUserPort updateUserPort;
 
     @Override
     @Transactional
@@ -118,6 +117,16 @@ public class UserService implements
 
     }
 
+    @Override
+    @Transactional
+    public void executeUpdateUser(UUID authUserId, UpdateUserCommand command) {
+        String encryptedPassword = null;
+        if (command.password() != null && !command.password().isEmpty()) {
+            encryptedPassword = encryptPasswordPort.encryptPassword(command.password());
+        }
+
+        updateUserPort.updateUser(encryptedPassword, authUserId, command);
+    }
 
     @Override
     @Transactional

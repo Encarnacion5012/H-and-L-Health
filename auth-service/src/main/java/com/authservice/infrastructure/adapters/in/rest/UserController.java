@@ -1,9 +1,6 @@
 package com.authservice.infrastructure.adapters.in.rest;
 
-import com.authservice.aplication.dto.commands.CreateDoctorCommand;
-import com.authservice.aplication.dto.commands.CreateGenralUserWithRoleCommand;
-import com.authservice.aplication.dto.commands.CreatePatientCommand;
-import com.authservice.aplication.dto.commands.PageQueryCommand;
+import com.authservice.aplication.dto.commands.*;
 import com.authservice.aplication.dto.results.PageResult;
 import com.authservice.aplication.dto.results.UserResult;
 import com.authservice.aplication.port.in.*;
@@ -29,10 +26,11 @@ public class UserController {
     private final FindUserByIdUseCase findUserByIdUseCase;
     private final FindAllUsersUseCase findAllUsersUseCase;
     private final FindAllActivatedUsersUseCase findAllActivatedUsersUseCase;
+    private final UpdateUserUseCase updateUserUseCase;
 
 
 
-    @PostMapping("/{id_user}/activate")
+    @PutMapping("/{id_user}/activate")
     public ResponseEntity<Void> activateUser(@PathVariable UUID id_user) {
         activateUserUseCase.executeActivateUser(id_user);
         return ResponseEntity.noContent().build();
@@ -56,7 +54,7 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
-    @PostMapping("/{id_user}/desactivate")
+    @PutMapping("/{id_user}/desactivate")
     public ResponseEntity<Void> desactivateUser(@PathVariable UUID id_user) {
         desactivateUserUseCase.executeDesactivateUser(id_user);
         return ResponseEntity.noContent().build();
@@ -90,5 +88,11 @@ public class UserController {
         PageResult<UserResult> users = findAllUsersUseCase.findAllUsers(pageQueryCommand);
 
         return ResponseEntity.ok().body(users);
+    }
+
+    @PutMapping("update/{authUserId}")
+    public ResponseEntity<Void> updateUser(@PathVariable UUID authUserId, @Valid @RequestBody UpdateUserCommand command) {
+        updateUserUseCase.executeUpdateUser(authUserId, command);
+        return ResponseEntity.noContent().build();
     }
 }
