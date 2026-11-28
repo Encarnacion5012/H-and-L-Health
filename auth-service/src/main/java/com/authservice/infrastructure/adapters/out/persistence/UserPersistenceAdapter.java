@@ -1,5 +1,7 @@
 package com.authservice.infrastructure.adapters.out.persistence;
 
+import com.authservice.aplication.dto.commands.PageQueryCommand;
+import com.authservice.aplication.dto.results.PageResult;
 import com.authservice.aplication.dto.results.UserResult;
 import com.authservice.aplication.port.out.persistense.users.*;
 import com.authservice.domain.model.Role_Name;
@@ -11,7 +13,12 @@ import com.authservice.infrastructure.adapters.out.persistence.repository.RoleRe
 import com.authservice.infrastructure.adapters.out.persistence.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
+
 
 import java.util.Set;
 import java.util.UUID;
@@ -26,7 +33,10 @@ public class UserPersistenceAdapter implements
         CreateDoctorPort,
         CreatePatientPort,
         ExistUserByEmailPort,
-        ExistUserByUsernamePort
+        ExistUserByUsernamePort,
+        FindAllUsersPort,
+        FindAllActivedUsersPort
+
 {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
@@ -34,7 +44,7 @@ public class UserPersistenceAdapter implements
 
     @Override
     public void createUser(User user, String encryptedPassword) {
-        UserEntity userEntity = userPersistenceMapper.fromUserDomainToUserEntity(user);
+        UserEntity userEntity = userPersistenceMapper.fromUserDomainToUserEntity(user, encryptedPassword);
 
         Set<RoleEntity> roles = roleRepository.findAllByRoleIdIn(user.getIdsRoles());
 
@@ -63,15 +73,15 @@ public class UserPersistenceAdapter implements
 
     @Override
     public void activate(UUID userId) {
-        UserEntity userEntity = userRepository.findByAuthUserIdAndActiveTrue(userId)
-                .orElseThrow(()-> new EntityNotFoundException("User not found with id: " + userId));
+        UserEntity userEntity = userRepository.findByAuthUserIdAndActiveFalse(userId)
+                .orElseThrow(()-> new EntityNotFoundException("Desactived user not found with id: " + userId));
 
         userEntity.activateUser();
     }
 
     @Override
     public void createDoctor(User user, String encryptedPassword) {
-        UserEntity userEntity = userPersistenceMapper.fromUserDomainToUserEntity(user);
+        UserEntity userEntity = userPersistenceMapper.fromUserDomainToUserEntity(user, encryptedPassword);
         RoleEntity roleEntity = roleRepository.findByRoleName(Role_Name.DOCTOR)
                 .orElseThrow(()->  new EntityNotFoundException("Role not found with name: " + Role_Name.DOCTOR.name()));
 
@@ -82,7 +92,7 @@ public class UserPersistenceAdapter implements
 
     @Override
     public void createPatient(User user, String encryptedPassword) {
-        UserEntity userEntity = userPersistenceMapper.fromUserDomainToUserEntity(user);
+        UserEntity userEntity = userPersistenceMapper.fromUserDomainToUserEntity(user, encryptedPassword);
         RoleEntity roleEntity = roleRepository.findByRoleName(Role_Name.PATIENT)
                 .orElseThrow(()->  new EntityNotFoundException("Role not found with name: " + Role_Name.PATIENT.name()));
 
@@ -99,5 +109,53 @@ public class UserPersistenceAdapter implements
     @Override
     public boolean existByUsername(String username) {
         return userRepository.existsByUsername(username);
+    }
+
+    @Override
+    public PageResult<UserResult> findAllActivedUsers(PageQueryCommand pageQueryCommand) {
+        Pageable pageable = buildPageable(pageQueryCommand);
+        Page<UserEntity> userEntities = userRepository.findAllByActiveTrue(pageable);
+
+
+        return new PageResult<UserResult>(
+                userEntities.getContent().stream().map(
+                        userPersistenceMapper::fromUserEntityToUserResult
+                ).toList(),
+               userEntities.getNumber(),
+                userEntities.getSize(),
+                userEntities.getTotalElements(),
+                userEntities.getTotalPages()
+        );
+    }
+
+    @Override
+    public PageResult<UserResult> findAllUsers(PageQueryCommand pageQueryCommand) {
+        Pageable pageable = buildPageable(pageQueryCommand);
+        Page<UserEntity> userEntities = userRepository.findAll(pageable);
+
+
+        return new PageResult<UserResult>(
+                userEntities.getContent().stream().map(
+                        userPersistenceMapper::fromUserEntityToUserResult
+                ).toList(),
+                userEntities.getNumber(),
+                userEntities.getSize(),
+                userEntities.getTotalElements(),
+                userEntities.getTotalPages()
+        );
+    }
+
+    private Pageable buildPageable(PageQueryCommand query) {
+        if (query.sortBy() == null || query.sortBy().isBlank()) {
+            return PageRequest.of(query.page(), query.size());
+        }
+
+
+        Sort.Direction direction = (query.sortDirection() != null
+                && query.sortDirection().name().startsWith("DESC"))
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+
+        return PageRequest.of(query.page(), query.size(), Sort.by(direction, query.sortBy()));
     }
 }

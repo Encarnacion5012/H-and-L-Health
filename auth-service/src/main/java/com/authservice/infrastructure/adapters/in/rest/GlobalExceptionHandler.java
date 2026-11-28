@@ -2,6 +2,7 @@ package com.authservice.infrastructure.adapters.in.rest;
 
 
 import com.authservice.domain.exception.DuplicatedResourceException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.*;
 import org.springframework.security.access.AccessDeniedException;
@@ -17,7 +18,7 @@ import java.net.URI;
 import java.time.Instant;
 import java.util.Map;
 import java.util.stream.Collectors;
-
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -114,6 +115,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     // Fallback so unexpected errors never leak to Tomcat /error and get masked as 401/403
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpectedException(Exception ex) {
+        log.error("Unhandled internal error: ", ex);
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "An unexpected internal error occurred."

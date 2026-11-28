@@ -3,6 +3,8 @@ package com.authservice.aplication.service;
 import com.authservice.aplication.dto.commands.CreateDoctorCommand;
 import com.authservice.aplication.dto.commands.CreateGenralUserWithRoleCommand;
 import com.authservice.aplication.dto.commands.CreatePatientCommand;
+import com.authservice.aplication.dto.commands.PageQueryCommand;
+import com.authservice.aplication.dto.results.PageResult;
 import com.authservice.aplication.dto.results.UserResult;
 import com.authservice.aplication.mapper.UserAplicationMapper;
 import com.authservice.aplication.port.in.*;
@@ -28,7 +30,9 @@ public class UserService implements
         CreateGeneralUserUseCase,
         CreatePatientUserUseCase,
         DesactivateUserUseCase,
-        FindUserByIdUseCase
+        FindUserByIdUseCase,
+        FindAllActivatedUsersUseCase,
+        FindAllUsersUseCase
 
 {
 
@@ -44,8 +48,11 @@ public class UserService implements
     private final SendDoctorRegisterEventPort sendDoctorRegisterEventPort;
     private final SendUserRegisteredEventPort sendUserRegisteredEventPort;
     private final List<ValidateFieldsExistence> validateFieldsExistences;
+    private final FindAllActivedUsersPort findAllActivedUsersPort;
+    private final FindAllUsersPort findAllUsersPort;
 
     @Override
+    @Transactional
     public void executeActivateUser(UUID userId) {
         activateUserPort.activate(userId);
     }
@@ -119,8 +126,17 @@ public class UserService implements
     }
 
     @Override
-    @Transactional
     public UserResult executeFindUserById(UUID id_user) {
         return findUserByIdPort.findById(id_user);
+    }
+
+    @Override
+    public PageResult<UserResult> findAllActivatedUsers(PageQueryCommand pageQueryCommand) {
+        return findAllActivedUsersPort.findAllActivedUsers(pageQueryCommand);
+    }
+
+    @Override
+    public PageResult<UserResult> findAllUsers(PageQueryCommand pageQueryCommand) {
+        return findAllUsersPort.findAllUsers(pageQueryCommand);
     }
 }

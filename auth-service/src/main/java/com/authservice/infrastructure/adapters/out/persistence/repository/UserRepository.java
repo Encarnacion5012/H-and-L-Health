@@ -1,6 +1,10 @@
 package com.authservice.infrastructure.adapters.out.persistence.repository;
 
+import com.authservice.aplication.dto.commands.PageQueryCommand;
 import com.authservice.infrastructure.adapters.out.persistence.entity.UserEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -11,7 +15,13 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
 
     @EntityGraph(attributePaths = "roles")
     Optional<UserEntity> findByEmailAndActiveTrue(String email);
+
+    Optional<UserEntity> findByAuthUserIdAndActiveFalse(UUID authUserId);
     Optional<UserEntity> findByAuthUserIdAndActiveTrue(UUID authUserId);
+
+    Page<UserEntity> findAllByActiveTrue(Pageable pageable);
+
+    Page<UserEntity> findAll(Pageable pageable);
 
     boolean existsByUsername(String username);
     boolean existsByEmail(String email);
