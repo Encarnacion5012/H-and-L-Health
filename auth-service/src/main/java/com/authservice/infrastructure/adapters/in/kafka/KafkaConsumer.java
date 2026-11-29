@@ -20,22 +20,29 @@ public class KafkaConsumer {
     private final CompensationDeleteUserUseCase compensationDeleteUserUseCase;
 
     @KafkaListener(topics = "user-topic", groupId = "auth-service")
-    public void consumeProfileCreationFailedEvent(byte[] event){
+    public void consumeProfileCreationFailedEvent(byte[] event) {
         try {
-
             UserEvent userEvent = UserEvent.parseFrom(event);
 
-            if (userEvent.hasProfileCreationFailed()) {
-                ProfileCreationFailedEvent profileCreationFailedEvent = userEvent.getProfileCreationFailed();
-                UUID authUserId = UUID.fromString(userEvent.getAuthUserId());
-                log.warn("Rollback recibido desde {} para authUserId={}",
-                        profileCreationFailedEvent.getSourceService(), authUserId);
-
-                compensationDeleteUserUseCase.deleteUser(authUserId);
+            if (!userEvent.hasProfileCreationFailed()) {
+                return;
             }
-        } catch (InvalidProtocolBufferException e) {
-            throw new RuntimeException(e);
-        }
 
+            if (userEvent.getAuthUserId().isBlank()) {
+                log.error("ProfileCreationFailed event received without authUserId. eventId={}", userEvent.getEventId());
+                return;
+            }
+
+            ProfileCreationFailedEvent failedEvent = userEvent.getProfileCreationFailed();
+            UUID authUserId = UUID.fromString(userEvent.getAuthUserId());
+
+            log.warn("Rollback received from {} for authUserId={}",
+                    failedEvent.getSourceService(), authUserId);
+
+            compensationDeleteUserUseCase.deleteUser(authUserId);
+
+        } catch (InvalidProtocolBufferException | IllegalArgumentException e) {
+            log.error("Invalid message in user-topic, discarding event: {}", e.getMessage());
+        }
     }
 }
