@@ -37,7 +37,8 @@ public class UserPersistenceAdapter implements
         ExistUserByUsernamePort,
         FindAllUsersPort,
         FindAllActivedUsersPort,
-        UpdateUserPort
+        UpdateUserPort,
+        DeleteUserPort
 
 {
     private final UserRepository userRepository;
@@ -153,6 +154,14 @@ public class UserPersistenceAdapter implements
                 userEntities.getTotalElements(),
                 userEntities.getTotalPages()
         );
+    }
+
+    @Override
+    public void executeDeleteUser(UUID authUserId) {
+        UserEntity userEntity = userRepository.findById(authUserId)
+                .orElseThrow(()-> new EntityNotFoundException("User not found with id: " + authUserId));
+
+        userRepository.delete(userEntity);
     }
 
     private Pageable buildPageable(PageQueryCommand query) {

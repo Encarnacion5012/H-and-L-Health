@@ -41,6 +41,10 @@ dependencies {
 
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0")
 
+    implementation("org.springframework.boot:spring-boot-starter-liquibase")
+    testImplementation("org.springframework.boot:spring-boot-starter-liquibase-test")
+
+
 
     val mapstructVersion = "1.6.3"
 
@@ -57,28 +61,31 @@ dependencies {
 
     val blazePersistenceVersion = "1.6.20"
 
-    // 1. BOM de Blaze-Persistence
-    implementation(platform("com.blazebit:blaze-persistence-bom:$blazePersistenceVersion"))
+    dependencies {
+        // 1. BOM de Blaze-Persistence (para compile/runtime y para annotationProcessor)
+        implementation(platform("com.blazebit:blaze-persistence-bom:$blazePersistenceVersion"))
+        annotationProcessor(platform("com.blazebit:blaze-persistence-bom:$blazePersistenceVersion"))
 
-    // 2. Núcleo (Jakarta EE)
-    implementation("com.blazebit:blaze-persistence-core-api-jakarta")
-    runtimeOnly("com.blazebit:blaze-persistence-core-impl-jakarta")
+        // 2. Núcleo (Jakarta EE)
+        implementation("com.blazebit:blaze-persistence-core-api-jakarta")
+        runtimeOnly("com.blazebit:blaze-persistence-core-impl-jakarta")
 
-    // 3. Integración con Hibernate 7 (requerido para Spring Boot 4.x)
-    runtimeOnly("com.blazebit:blaze-persistence-integration-hibernate-7.1")
+        // 3. Integración con Hibernate 7 (Spring Boot 4.x)
+        runtimeOnly("com.blazebit:blaze-persistence-integration-hibernate-7.1")
 
-    // 4. Integración con Spring Data 4
-    implementation("com.blazebit:blaze-persistence-integration-spring-data-4.0")
+        // 4. Integración con Spring Data 4
+        implementation("com.blazebit:blaze-persistence-integration-spring-data-4.0")
 
-    // 5. Opcional: Entity Views (proyecciones DTO)
-    implementation("com.blazebit:blaze-persistence-entity-view-api-jakarta")
-    runtimeOnly("com.blazebit:blaze-persistence-entity-view-impl-jakarta")
-    implementation("com.blazebit:blaze-persistence-integration-entity-view-spring-6.0")
-    annotationProcessor("com.blazebit:blaze-persistence-entity-view-processor-jakarta")
+        // 5. Entity Views (proyecciones DTO)
+        implementation("com.blazebit:blaze-persistence-entity-view-api-jakarta")
+        runtimeOnly("com.blazebit:blaze-persistence-entity-view-impl-jakarta")
+        implementation("com.blazebit:blaze-persistence-integration-entity-view-spring-6.0")
+        annotationProcessor("com.blazebit:blaze-persistence-entity-view-processor-jakarta:$blazePersistenceVersion")
 
-    // 6. Opcional: Soporte WebMvc / Jackson para controladores REST
-    implementation("com.blazebit:blaze-persistence-integration-spring-data-webmvc-jakarta")
-    implementation("com.blazebit:blaze-persistence-integration-jackson-jakarta")
+        // 6. Soporte WebMvc / Jackson
+        implementation("com.blazebit:blaze-persistence-integration-spring-data-webmvc-jakarta")
+        implementation("com.blazebit:blaze-persistence-integration-jackson-jakarta")
+    }
 }
 
 protobuf {

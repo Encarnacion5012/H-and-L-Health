@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002
+      author: estainlin
+      preConditions:
+        - dbms:
+            type: postgresql
+      changes:
+        - createIndex:
+            indexName: idx_doctor_auth_user_id
+            unique: true
+            tableName: doctors
+            columns:
+              - column:
+                  name: auth_user_id
+        - createIndex:
+            indexName: idx_doctors_personal_id
+            unique: true
+            tableName: doctors
+            columns:
+              - column:
+                  name: personal_id

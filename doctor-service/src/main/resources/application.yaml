@@ -1,3 +1,35 @@
 spring:
   application:
-    name: doctor-service
+    name: auth-service
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:doctor_db}
+    username: ${DB_USERNAME:estainlin}
+    password: ${DB_PASSWORD:Estudent1!}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database: postgresql
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+
+  kafka:
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9094}
+    consumer:
+      key-deserializer: org.apache.kafka.common.deserialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.deserialization.ByteArrayDeserializer
+
+server:
+  port: 4002
+
+app:
+  jwt:
+    public-key: ${PUBLICKEY_JWT:-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqZU6l9dUubr2Hw1w8UWL\nYM0Xt3/uhh0mHp6V6SIYBrxObgVDCnhT94DBfW/nqQD/hgsiErd8MnfVevsuSUjU\nGQ+17egEoWuI8rVycGdttCC7aqku3nJnj9DD7WDsg2UDQU3ncPqi0utPfVai8FWX\nfxyL6duJeV48WAxZ0jxuMRhyW8Tkq9Lev1V6G46sAJ1XXp1uoIwKksLXDQXFX7d9\n+82NnUSgh7h1pvqginyBObmcvd/J1drsnGmF8FhX4zV78oRq03URtnPFaQmGpLDw\nZOgF9kwzSbAYcWP/I/hBIm+Xr27ZM14CxW1iWRa3yHHt6a+5YOLxrND9BXZ/VIlt\nDwIDAQAB\n-----END PUBLIC KEY-----\n}

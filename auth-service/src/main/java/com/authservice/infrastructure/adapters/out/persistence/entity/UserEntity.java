@@ -48,6 +48,17 @@ public class UserEntity implements UserDetails {
     private Set<RoleEntity> roles;
 
 
+    @PreRemove
+    public void removeUserHelper() {
+        if (this.roles != null) {
+            new HashSet<>(this.roles).forEach(r -> {
+                if (r.getUsers() != null) {
+                    r.getUsers().remove(this);
+                }
+                this.roles.remove(r);
+            });
+        }
+    }
 
     public void desactivateUser() {
         this.active = false;

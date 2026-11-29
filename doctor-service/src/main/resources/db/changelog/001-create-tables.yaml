@@ -1,0 +1,124 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001
+      author: estainlin
+      preConditions:
+        - dbms:
+            type: postgresql
+      changes:
+        - createTable:
+            tableName: doctors
+            columns:
+              - column:
+                  name: doctor_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                  defaultValueComputed: uuidv7()
+              - column:
+                  name: auth_user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: personal_id
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: name
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_name
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                 name: phone_number
+                 type: varchar(20)
+                 constraints:
+                   nullable: true
+                 defaultOnNull: true
+
+        - createTable:
+            tableName: specialty
+            columns:
+              - column:
+                  name: specialty_id
+                  type: int
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                  autoIncrement: true
+              - column:
+                  name: specialty
+                  type: varchar(50)
+                  constraints:
+                    unique: true
+                    nullable: false
+              - column:
+                  name: description
+                  type: varchar(150)
+                  constraints:
+                    nullable: true
+        - createTable:
+            tableName: doctors_specialty
+            columns:
+              - column:
+                  name: doctor_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+              - column:
+                  name: specialty_id
+                  type: int
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: appointment_price
+                  type: decimal(10,2)
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: doctor_schedule
+            columns:
+              - column:
+                  name: schedule_id
+                  type: int
+                  autoIncrement: true
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+              - column:
+                  name: doctor_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: day_of_week
+                  type: varchar(25)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: start_time
+                  type: time
+                  constraints:
+                    nullable: false
+              - column:
+                  name: end_time
+                  type: time
+                  constraints:
+                    nullable: false
+              - column:
+                  name: appointment_duration
+                  type: int
+                  constraints:
+                    nullable: false
+

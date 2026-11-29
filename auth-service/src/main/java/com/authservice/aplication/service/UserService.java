@@ -30,7 +30,8 @@ public class UserService implements
         FindUserByIdUseCase,
         FindAllActivatedUsersUseCase,
         FindAllUsersUseCase,
-        UpdateUserUseCase
+        UpdateUserUseCase,
+        CompensationDeleteUserUseCase
 
 {
 
@@ -49,6 +50,7 @@ public class UserService implements
     private final FindAllActivedUsersPort findAllActivedUsersPort;
     private final FindAllUsersPort findAllUsersPort;
     private final UpdateUserPort updateUserPort;
+    private final DeleteUserPort deleteUserPort;
 
     @Override
     @Transactional
@@ -126,6 +128,12 @@ public class UserService implements
         }
 
         updateUserPort.updateUser(encryptedPassword, authUserId, command);
+    }
+
+    @Override
+    @Transactional
+    public void deleteUser(UUID authUserId) {
+        deleteUserPort.executeDeleteUser(authUserId);
     }
 
     @Override
