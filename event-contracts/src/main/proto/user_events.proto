@@ -52,6 +52,8 @@ message DoctorRegisteredEvent{
   repeated int32 specialty_ids = 7;
   string appointment_price = 8;
   string created_at = 9;
+
+  repeated DoctorSchedule schedules = 10;
 }
 
 
@@ -77,4 +79,16 @@ message DoctorProfileCreatedEvent{
 message ProfileCreationFailedEvent{
   string sourceService = 1;
 
+}
+
+
+message DoctorSchedule{
+  string dayOfWeek =1;
+
+  string startTime =2;
+
+  string endTime =3;
+
+
+  int32 appointment_duration =4;
 }

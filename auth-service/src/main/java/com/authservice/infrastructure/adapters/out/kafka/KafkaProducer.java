@@ -10,12 +10,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
-import user_events.DoctorRegisteredEvent;
-import user_events.PatientRegisteredEvent;
-import user_events.UserEvent;
-import user_events.UserRegisteredEvent;
+import user_events.*;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -26,6 +25,18 @@ public class KafkaProducer implements SendPatientRegisteredEventPort, SendDoctor
 
     @Override
     public void sendDoctorRegisterEvent(UUID auth_user_id, Instant createdAt, CreateDoctorCommand createDoctorCommand) {
+
+        List<DoctorSchedule> doctorSchedules = createDoctorCommand.schedules().stream().map(
+                s->
+                    DoctorSchedule.newBuilder()
+                            .setDayOfWeek(s.dayOfWeek().toString())
+                            .setStartTime(s.startTime().toString())
+                            .setEndTime(s.endTime().toString())
+                            .setAppointmentDuration(s.appointment_duration())
+                            .build()
+
+        ).toList();
+
         DoctorRegisteredEvent doctorRegisteredEvent = DoctorRegisteredEvent.newBuilder()
                 .setUsername(createDoctorCommand.generalUserData().username())
                 .setEmail(createDoctorCommand.generalUserData().email())
@@ -36,6 +47,7 @@ public class KafkaProducer implements SendPatientRegisteredEventPort, SendDoctor
                 .setAppointmentPrice(createDoctorCommand.appointment_price().toString())
                 .addAllSpecialtyIds(createDoctorCommand.specialtyIds())
                 .setCreatedAt(createdAt.toString())
+                .addAllSchedules(doctorSchedules)
                 .build();
 
         UserEvent userEvent = UserEvent.newBuilder()
