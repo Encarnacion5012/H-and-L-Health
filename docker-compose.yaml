@@ -32,6 +32,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    ports:
+      - "5433:5432"
     volumes:
       - patient-service-db_data:/var/lib/postgresql/18/data
     networks:
@@ -50,6 +52,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    ports:
+      - "5434:5432"
     volumes:
       - doctor-service-db_data:/var/lib/postgresql/18/data
     networks:
