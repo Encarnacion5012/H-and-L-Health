@@ -17,6 +17,7 @@ message UserEvent{
     PatientRegisteredEvent patientRegister = 7;
     DoctorProfileCreatedEvent doctorProfileCreated = 8;
     ProfileCreationFailedEvent profileCreationFailed = 9;
+    CreateUserEvent createUser = 10;
 
   }
 }
@@ -27,6 +28,14 @@ message UserRegisteredEvent{
   string email = 2;
   string created_at = 4;
   repeated string roles = 5;
+}
+
+
+message CreateUserEvent{
+  string sourceService =1;
+  string username =2;
+  string email =3;
+  string roleName = 4;
 }
 
 message PatientRegisteredEvent{

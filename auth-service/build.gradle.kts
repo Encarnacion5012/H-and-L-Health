@@ -15,6 +15,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("com.github.f4b6a3:uuid-creator:6.1.0")
+    implementation("org.springframework.boot:spring-boot-starter-grpc-client")
+    implementation("org.springframework.boot:spring-boot-starter-grpc-server")
 
 
 
