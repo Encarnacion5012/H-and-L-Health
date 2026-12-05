@@ -1,6 +1,16 @@
 package com.doctorservice.aplication.dto.results;
 
-public record DoctorResult (
+import java.util.List;
+import java.util.UUID;
 
+public record DoctorResult (
+        UUID authUserId,
+        String personalId,
+        String name,
+        String lastName,
+        String phoneNumber,
+        String licenseNumber,
+        List<SchedueleResult> schedules,
+        List<SpecialtyResult> specialties
 ){
 }

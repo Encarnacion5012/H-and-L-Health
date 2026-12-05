@@ -29,6 +29,10 @@ spring:
   grpc:
     server:
       port: ${GRPC_PORT:9002 }
+    client:
+      channel:
+        auth-service:
+          target: 'static://${DOCTOR_SERVICE_ADDRESS:127.0.0.1}:${DOCTOR_SERVICE_GRPC_PORT:9001}'
 server:
   port: ${SERVER_PORT:4002 }
 
