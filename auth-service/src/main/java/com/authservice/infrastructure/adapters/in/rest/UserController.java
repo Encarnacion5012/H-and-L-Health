@@ -19,9 +19,7 @@ import java.util.UUID;
 public class UserController {
 
     private final ActivateUserUseCase activateUserUseCase;
-    private final CreateDoctorUserUseCase createDoctorUserUseCase;
     private final CreateGeneralUserUseCase createGeneralUserUseCase;
-    private final CreatePatientUserUseCase createPatientUserUseCase;
     private final DesactivateUserUseCase desactivateUserUseCase;
     private final FindUserByIdUseCase findUserByIdUseCase;
     private final FindAllUsersUseCase findAllUsersUseCase;
@@ -36,21 +34,10 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/create-doctor")
-    public ResponseEntity<Void> createDoctor(@Valid @RequestBody CreateDoctorCommand createDoctorCommand){
-        createDoctorUserUseCase.executeCreateDoctor(createDoctorCommand);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
-    }
 
     @PostMapping("/create-general-user")
     public ResponseEntity<Void> createGeneralUser(@Valid @RequestBody CreateGenralUserWithRoleCommand createGeneralUserWithRoleCommand){
         createGeneralUserUseCase.executeCreateGeneralUser(createGeneralUserWithRoleCommand);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
-    }
-
-    @PostMapping("/create-patient")
-    public ResponseEntity<Void> createPatient(@Valid @RequestBody CreatePatientCommand createDoctorCommand){
-        createPatientUserUseCase.executeCreatePatient(createDoctorCommand);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 

@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      author: estainlin
+      id: 004
+      preConditions:
+        - dbms:
+            type: postgresql
+      changes:
+        - dropNotNullConstraint:
+            tableName: users
+            columnName: password
+            columnDataType: varchar(255)

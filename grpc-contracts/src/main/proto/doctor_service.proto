@@ -7,9 +7,8 @@ option java_outer_classname = "DoctorServiceProto";
 
 service DoctorService{
   rpc ValidateDoctorBooking (ValidateDoctorBookingRequest) returns (ValidateDoctorBookingResponse);
-  rpc SetUserPassword (SetUserPasswordRequest) returns (google.protobuf.Empty);
 
-  //Reocuerda continuar con refactorizacion
+
 
 }
 
@@ -30,8 +29,5 @@ message ValidateDoctorBookingResponse{
 }
 
 
-message SetUserPasswordRequest{
-  string authUserId =1;
-  string password =2;
-}
+
 

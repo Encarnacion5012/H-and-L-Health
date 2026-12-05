@@ -2,6 +2,7 @@ plugins {
     java
     id("org.springframework.boot")
     id("io.spring.dependency-management")
+    id("com.google.protobuf") version "0.9.6"
 }
 
 
@@ -38,6 +39,7 @@ dependencies {
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0")
 
     implementation(project(":event-contracts"))
+    implementation(project (":grpc-contracts"))
 
     val mapstructVersion = "1.6.3"
 

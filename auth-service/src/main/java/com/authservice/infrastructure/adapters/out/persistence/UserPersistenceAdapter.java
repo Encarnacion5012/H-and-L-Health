@@ -31,14 +31,14 @@ public class UserPersistenceAdapter implements
         DesactivateUserPort,
         FindUserByIdPort,
         ActivateUserPort,
-        CreateDoctorPort,
-        CreatePatientPort,
         ExistUserByEmailPort,
         ExistUserByUsernamePort,
         FindAllUsersPort,
         FindAllActivedUsersPort,
         UpdateUserPort,
-        DeleteUserPort
+        DeleteUserPort,
+        CreateUserWithNoPasswordPort,
+        SetUserPasswordPort
 
 {
     private final UserRepository userRepository;
@@ -66,6 +66,25 @@ public class UserPersistenceAdapter implements
     }
 
     @Override
+    public void createUserWithNoPassword(User user) {
+        UserEntity userEntity = userPersistenceMapper.fromUserDomainWithNoPasswordToUserEntity(user);
+
+        Set<RoleEntity> roles = roleRepository.findAllByRoleIdIn(user.getIdsRoles());
+
+        userEntity.relationshipHelperUserRoleEntity(roles);
+
+        userRepository.save(userEntity);
+    }
+
+    @Override
+    public void setUserPassword(UUID authUserId, String password) {
+        UserEntity user = userRepository.findByAuthUserIdAndActiveTrue(authUserId)
+                .orElseThrow(()-> new EntityNotFoundException("User not found with id: " + authUserId));
+
+        user.setPassword(password);
+    }
+
+    @Override
     public UserResult findById(UUID userId) {
         UserEntity userEntity = userRepository.findByAuthUserIdAndActiveTrue(userId)
                 .orElseThrow(()-> new EntityNotFoundException("User not found with id: " + userId));
@@ -80,28 +99,6 @@ public class UserPersistenceAdapter implements
                 .orElseThrow(()-> new EntityNotFoundException("Desactived user not found with id: " + userId));
 
         userEntity.activateUser();
-    }
-
-    @Override
-    public void createDoctor(User user, String encryptedPassword) {
-        UserEntity userEntity = userPersistenceMapper.fromUserDomainToUserEntity(user, encryptedPassword);
-        RoleEntity roleEntity = roleRepository.findByRoleName(Role_Name.DOCTOR)
-                .orElseThrow(()->  new EntityNotFoundException("Role not found with name: " + Role_Name.DOCTOR.name()));
-
-        userEntity.relationshipHelperUserRoleEntity(Set.of(roleEntity));
-
-        userRepository.save(userEntity);
-    }
-
-    @Override
-    public void createPatient(User user, String encryptedPassword) {
-        UserEntity userEntity = userPersistenceMapper.fromUserDomainToUserEntity(user, encryptedPassword);
-        RoleEntity roleEntity = roleRepository.findByRoleName(Role_Name.PATIENT)
-                .orElseThrow(()->  new EntityNotFoundException("Role not found with name: " + Role_Name.PATIENT.name()));
-
-        userEntity.relationshipHelperUserRoleEntity(Set.of(roleEntity));
-
-        userRepository.save(userEntity);
     }
 
     @Override

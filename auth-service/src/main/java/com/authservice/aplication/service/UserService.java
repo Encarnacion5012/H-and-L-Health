@@ -5,8 +5,6 @@ import com.authservice.aplication.dto.results.PageResult;
 import com.authservice.aplication.dto.results.UserResult;
 import com.authservice.aplication.mapper.UserAplicationMapper;
 import com.authservice.aplication.port.in.*;
-import com.authservice.aplication.port.out.kafka.SendDoctorRegisterEventPort;
-import com.authservice.aplication.port.out.kafka.SendPatientRegisteredEventPort;
 import com.authservice.aplication.port.out.kafka.SendUserRegisteredEventPort;
 import com.authservice.aplication.port.out.persistense.users.*;
 import com.authservice.aplication.port.out.security.EncryptPasswordPort;
@@ -23,34 +21,32 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserService implements
         ActivateUserUseCase,
-        CreateDoctorUserUseCase,
         CreateGeneralUserUseCase,
-        CreatePatientUserUseCase,
         DesactivateUserUseCase,
         FindUserByIdUseCase,
         FindAllActivatedUsersUseCase,
         FindAllUsersUseCase,
         UpdateUserUseCase,
-        CompensationDeleteUserUseCase
+        CompensationDeleteUserUseCase,
+        CreateUserWithNoPasswordUseCase,
+        SetUserPasswordUseCase
 
 {
 
     private final UserAplicationMapper userAplicationMapper;
     private final EncryptPasswordPort encryptPasswordPort;
     private final ActivateUserPort activateUserPort;
-    private final CreateDoctorPort createDoctorPort;
-    private final CreatePatientPort createPatientPort;
     private final CreateUserGeneralPort createUserGeneralPort;
     private final DesactivateUserPort desactivateUserPort;
     private final FindUserByIdPort findUserByIdPort;
-    private final SendPatientRegisteredEventPort sendPatientRegisteredEventPort;
-    private final SendDoctorRegisterEventPort sendDoctorRegisterEventPort;
     private final SendUserRegisteredEventPort sendUserRegisteredEventPort;
     private final List<ValidateFieldsExistence> validateFieldsExistences;
     private final FindAllActivedUsersPort findAllActivedUsersPort;
     private final FindAllUsersPort findAllUsersPort;
     private final UpdateUserPort updateUserPort;
     private final DeleteUserPort deleteUserPort;
+    private final CreateUserWithNoPasswordPort createUserWithNoPasswordPort;
+    private final SetUserPasswordPort setUserPasswordPort;
 
     @Override
     @Transactional
@@ -58,29 +54,6 @@ public class UserService implements
         activateUserPort.activate(userId);
     }
 
-    @Override
-    @Transactional
-    public void executeCreateDoctor(CreateDoctorCommand createDoctorCommand) {
-        validateFieldsExistences.forEach(v-> v.validateFieldsExistence(
-                createDoctorCommand.generalUserData().email(),
-                createDoctorCommand.generalUserData().username()
-        ));
-
-
-
-        User user = userAplicationMapper.createUserFromCreateDoctorCommand(createDoctorCommand);
-
-        String encryptedPassword = encryptPasswordPort.encryptPassword(createDoctorCommand.generalUserData().password());
-
-
-
-        //REcuerda cooregir los violate constraint exeption
-        createDoctorPort.createDoctor(user, encryptedPassword);
-
-        sendDoctorRegisterEventPort.sendDoctorRegisterEvent(user.getAuthUserId(),user.getCreatedAt(),  createDoctorCommand);
-
-
-    }
 
     @Override
     @Transactional
@@ -98,26 +71,7 @@ public class UserService implements
         sendUserRegisteredEventPort.sendUserRegisteredEvent(UUID.randomUUID(), user.getCreatedAt(), createGenralUserWithRoleCommand);
 
     }
-    @Transactional
-    @Override
-    public void executeCreatePatient(CreatePatientCommand createPatientCommand) {
-        validateFieldsExistences.forEach(v-> v.validateFieldsExistence(
-                createPatientCommand.generalUserData().email(),
-                createPatientCommand.generalUserData().username()
-        ));
 
-
-
-        User user = userAplicationMapper.createUserFromCreatePatientCommand(createPatientCommand);
-        String encryptedPassword = encryptPasswordPort.encryptPassword(createPatientCommand.generalUserData().password());
-
-
-        sendPatientRegisteredEventPort.sendPatientRegisteredEvent(user.getAuthUserId(),user.getCreatedAt(), createPatientCommand);
-
-        createPatientPort.createPatient(user, encryptedPassword);
-
-
-    }
 
     @Override
     @Transactional
@@ -128,6 +82,28 @@ public class UserService implements
         }
 
         updateUserPort.updateUser(encryptedPassword, authUserId, command);
+    }
+
+    @Override
+    @Transactional
+    public void excuteCreateUserWithNoPassword(CreateUserWithNoPasswordCommand command) {
+        validateFieldsExistences.forEach(v-> v.validateFieldsExistence(
+                command.email(),
+                command.username()
+        ));
+
+        User user = userAplicationMapper.createUserFromCreateUserWhithNoPassword(command);
+
+        createUserWithNoPasswordPort.createUserWithNoPassword(user);
+
+    }
+
+    @Override
+    @Transactional
+    public void executeSetUserPasswordUseCase(UUID authUserId,String password) {
+        String encryptedPassword = encryptPasswordPort.encryptPassword(password);
+
+        setUserPasswordPort.setUserPassword(authUserId, encryptedPassword);
     }
 
     @Override

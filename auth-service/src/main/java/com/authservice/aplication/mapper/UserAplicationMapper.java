@@ -3,6 +3,7 @@ package com.authservice.aplication.mapper;
 import com.authservice.aplication.dto.commands.CreateDoctorCommand;
 import com.authservice.aplication.dto.commands.CreateGenralUserWithRoleCommand;
 import com.authservice.aplication.dto.commands.CreatePatientCommand;
+import com.authservice.aplication.dto.commands.CreateUserWithNoPasswordCommand;
 import com.authservice.aplication.port.out.security.EncryptPasswordPort;
 import com.authservice.domain.model.User;
 import org.mapstruct.Mapper;
@@ -52,4 +53,16 @@ public interface UserAplicationMapper {
     @Mapping(target = "activatedAt",  ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     User createUserFromCreateGeneralUserCommandWithRole(CreateGenralUserWithRoleCommand createGenralUserWithRoleCommand);
+
+    @Mapping(target = "authUserId", ignore = true)
+    @Mapping(target = "username", source = "command.username")
+    @Mapping(target = "email", source = "command.email")
+    @Mapping(target = "profilePhoto", source = "command.profile_photo")
+    @Mapping(target = "password", ignore = true)
+    @Mapping(target = "active", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "desactivatedAt",  ignore = true)
+    @Mapping(target = "activatedAt",  ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    User createUserFromCreateUserWhithNoPassword(CreateUserWithNoPasswordCommand command);
 }
