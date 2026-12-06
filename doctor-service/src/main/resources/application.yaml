@@ -33,6 +33,9 @@ spring:
       channel:
         auth-service:
           target: 'static://${DOCTOR_SERVICE_ADDRESS:127.0.0.1}:${DOCTOR_SERVICE_GRPC_PORT:9001}'
+  threads:
+    virtual:
+      enabled: true
 server:
   port: ${SERVER_PORT:4002 }
 

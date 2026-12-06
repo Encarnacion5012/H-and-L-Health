@@ -29,6 +29,10 @@ spring:
   grpc:
     server:
       port: ${GRPC_PORT:9001}
+  threads:
+    virtual:
+      enabled: true
+
 
 
 server:
