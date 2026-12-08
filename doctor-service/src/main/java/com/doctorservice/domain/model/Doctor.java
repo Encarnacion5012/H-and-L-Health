@@ -16,6 +16,7 @@ public class Doctor {
     private String lastName;
     private String phoneNumber;
     private String licenseNumber;
+    private boolean active;
     private List<DoctorsSpecialty>doctorsSpecialties;
     private List<DoctorSchedule> doctorSchedules;
 
@@ -31,6 +32,7 @@ public class Doctor {
         this.licenseNumber = validateLicenseNumber(licenseNumber);
         this.doctorsSpecialties = validateDoctorsSpecialties(doctorsSpecialties);
         this.doctorSchedules = validateDoctorSchedules(doctorSchedules);
+        this.active = true;
     }
 
     private UUID validateAuthUserId(UUID authUserId) {

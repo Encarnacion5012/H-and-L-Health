@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      author: estainlin
+      id: 003
+      preConditions:
+        - dbms:
+            type: postgresql
+      changes:
+        - addColumn:
+            tableName: doctors
+            columns:
+              - column:
+                  name: active
+                  type: boolean
+                  constraints:
+                    nullable: false
+                  defaultValueBoolean: true

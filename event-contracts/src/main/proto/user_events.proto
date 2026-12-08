@@ -16,6 +16,7 @@ message UserEvent{
     DoctorProfileCreatedEvent doctorProfileCreated = 6;
     UserCreationFailedEvent userCreationFailed = 7;
     CreateUserEvent createUser = 8;
+    DesactivateUserEvent deactivateUser =9;
 
   }
 }
@@ -63,6 +64,10 @@ message DoctorProfileCreatedEvent{
 message UserCreationFailedEvent{
   string reason = 1;
 
+}
+
+message DesactivateUserEvent{
+  string authUserId =1;
 }
 
 

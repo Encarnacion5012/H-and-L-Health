@@ -45,6 +45,8 @@ public class DoctorEntity {
     @OneToMany(mappedBy = "doctor", fetch = FetchType.LAZY)
     private List<DoctorScheduleEntity> doctorSchedules;
 
+    private boolean active;
+
 
     public void addSpecialityHelper(SpecialtyEntity specialty, BigDecimal appointmentPrice){
         DoctorSpecialtyEntity doctorSpecialtyEntity = new DoctorSpecialtyEntity();

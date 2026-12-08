@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/001-create-tables.yaml
   - include:
       file: db/changelog/002-create-index.yaml
+  - include:
+      file: db/changelog/003-alter-table-doctor-add-colunm-active.yaml
