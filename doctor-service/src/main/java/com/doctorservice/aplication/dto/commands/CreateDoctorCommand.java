@@ -42,8 +42,9 @@ public record CreateDoctorCommand(
         @NotBlank(message = "License number is required")
         String licenseNumber,
 
-        @NotEmpty(message = "At least one specialty must be specified")
-        List<Integer> specialtyIds,
+        @Valid
+        @NotEmpty(message = "At least one doctorSpecialty must be specified")
+        List<CreateDoctorSpecialtyCommand> doctorsSpecialties,
 
         @Valid
         @NotEmpty(message = "At least one doctor schedule must be specified")

@@ -16,6 +16,6 @@ public record CreateDoctorScheduleCommand(
 
         @NotNull(message = "Appointment duration cannot be null")
         @Positive(message = "Appointment duration must be greater than 0")
-        int appointment_duration
+        int appointmentDuration
 ) {
 }
