@@ -21,7 +21,7 @@ public class SpecialtyEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "specialty_id")
-    private int specialtyId;
+    private Integer specialtyId;
 
     @Column(name = "specialty_name")
     private String specialtyName;
