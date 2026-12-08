@@ -46,7 +46,7 @@ databaseChangeLog:
                  defaultOnNull: true
 
         - createTable:
-            tableName: specialty
+            tableName: specialties
             columns:
               - column:
                   name: specialty_id
@@ -56,7 +56,7 @@ databaseChangeLog:
                     nullable: false
                   autoIncrement: true
               - column:
-                  name: specialty
+                  name: specialty_name
                   type: varchar(50)
                   constraints:
                     unique: true
@@ -67,7 +67,7 @@ databaseChangeLog:
                   constraints:
                     nullable: true
         - createTable:
-            tableName: doctors_specialty
+            tableName: doctors_specialties
             columns:
               - column:
                   name: doctor_id
@@ -87,11 +87,11 @@ databaseChangeLog:
                   constraints:
                     nullable: false
         - createTable:
-            tableName: doctor_schedule
+            tableName: doctor_schedules
             columns:
               - column:
                   name: schedule_id
-                  type: int
+                  type: bigint
                   autoIncrement: true
                   constraints:
                     nullable: false
