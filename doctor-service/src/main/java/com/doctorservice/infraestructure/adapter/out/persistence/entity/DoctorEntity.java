@@ -8,7 +8,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Getter
@@ -39,29 +41,59 @@ public class DoctorEntity {
     private String phoneNumber;
 
     @OneToMany(mappedBy = "doctor", fetch = FetchType.LAZY)
-    private List<DoctorSpecialtyEntity> doctorSpecialties;
+    private List<DoctorSpecialtyEntity> doctorSpecialties = new ArrayList<>();
 
 
     @OneToMany(mappedBy = "doctor", fetch = FetchType.LAZY)
-    private List<DoctorScheduleEntity> doctorSchedules;
+    private List<DoctorScheduleEntity> doctorSchedules = new ArrayList<>();
 
     private boolean active;
 
 
-    public void addSpecialityHelper(SpecialtyEntity specialty, BigDecimal appointmentPrice){
+    public void addSpecialityHelper(SpecialtyEntity specialty, BigDecimal appointmentPrice) {
+        Objects.requireNonNull(specialty, "specialty cannot be null");
+        Objects.requireNonNull(appointmentPrice, "appointmentPrice cannot be null");
+
+        if (appointmentPrice.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("appointmentPrice cannot be negative");
+        }
+
+        if (doctorSpecialties == null) {
+            doctorSpecialties = new ArrayList<>();
+        }
+
+        boolean alreadyAdded = doctorSpecialties.stream()
+                .filter(Objects::nonNull)
+                .map(DoctorSpecialtyEntity::getSpecialty)
+                .filter(Objects::nonNull)
+                .anyMatch(existingSpecialty -> existingSpecialty == specialty
+                        || (existingSpecialty.getSpecialtyId() != null
+                        && existingSpecialty.getSpecialtyId().equals(specialty.getSpecialtyId())));
+
+        if (alreadyAdded) {
+            return;
+        }
+
         DoctorSpecialtyEntity doctorSpecialtyEntity = new DoctorSpecialtyEntity();
         doctorSpecialtyEntity.setDoctor(this);
         doctorSpecialtyEntity.setSpecialty(specialty);
         doctorSpecialtyEntity.setAppointmentPrice(appointmentPrice);
 
         doctorSpecialties.add(doctorSpecialtyEntity);
-
     }
 
-    public void addScheduleHelper(DoctorScheduleEntity schedule){
-        schedule.setDoctor(this);
-        doctorSchedules.add(schedule);
+    public void addScheduleHelper(DoctorScheduleEntity schedule) {
+        Objects.requireNonNull(schedule, "schedule cannot be null");
 
+        if (doctorSchedules == null) {
+            doctorSchedules = new ArrayList<>();
+        }
+
+        schedule.setDoctor(this);
+
+        if (!doctorSchedules.contains(schedule)) {
+            doctorSchedules.add(schedule);
+        }
     }
 
 }
