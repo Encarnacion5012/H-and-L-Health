@@ -1,4 +1,4 @@
-package com.doctorservice.aplication.ports.out.kafka;
+package com.doctorservice.aplication.ports.out.doctor;
 
 import java.time.Instant;
 import java.util.UUID;

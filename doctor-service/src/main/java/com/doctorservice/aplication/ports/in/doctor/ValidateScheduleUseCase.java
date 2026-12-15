@@ -1,4 +1,4 @@
-package com.doctorservice.aplication.ports.in.grpc;
+package com.doctorservice.aplication.ports.in.doctor;
 
 import com.doctorservice.aplication.dto.commands.ValidateDoctorScheduleCommand;
 import com.doctorservice.aplication.dto.results.ValidateDoctorScheduleResult;

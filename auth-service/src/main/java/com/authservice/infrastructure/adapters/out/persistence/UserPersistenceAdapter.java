@@ -5,7 +5,6 @@ import com.authservice.aplication.dto.commands.UpdateUserCommand;
 import com.authservice.aplication.dto.results.PageResult;
 import com.authservice.aplication.dto.results.UserResult;
 import com.authservice.aplication.port.out.persistense.users.*;
-import com.authservice.domain.model.Role_Name;
 import com.authservice.domain.model.User;
 import com.authservice.infrastructure.adapters.out.persistence.entity.RoleEntity;
 import com.authservice.infrastructure.adapters.out.persistence.entity.UserEntity;
@@ -27,7 +26,7 @@ import java.util.UUID;
 @Component
 @RequiredArgsConstructor
 public class UserPersistenceAdapter implements
-        CreateUserGeneralPort,
+        CreateUserPort,
         DesactivateUserPort,
         FindUserByIdPort,
         ActivateUserPort,
@@ -46,7 +45,7 @@ public class UserPersistenceAdapter implements
     private final UserPersistenceMapper userPersistenceMapper;
 
     @Override
-    public void createUser(User user, String encryptedPassword) {
+    public UserResult createUser(User user, String encryptedPassword) {
         UserEntity userEntity = userPersistenceMapper.fromUserDomainToUserEntity(user, encryptedPassword);
 
         Set<RoleEntity> roles = roleRepository.findAllByRoleIdIn(user.getIdsRoles());
@@ -54,6 +53,8 @@ public class UserPersistenceAdapter implements
         userEntity.relationshipHelperUserRoleEntity(roles);
 
         userRepository.save(userEntity);
+
+        return userPersistenceMapper.fromUserEntityToUserResult(userEntity);
     }
 
     @Override

@@ -5,7 +5,6 @@ import com.authservice.aplication.dto.results.PageResult;
 import com.authservice.aplication.dto.results.UserResult;
 import com.authservice.aplication.mapper.UserAplicationMapper;
 import com.authservice.aplication.port.in.*;
-import com.authservice.aplication.port.out.kafka.SendUserRegisteredEventPort;
 import com.authservice.aplication.port.out.persistense.users.*;
 import com.authservice.aplication.port.out.security.EncryptPasswordPort;
 import com.authservice.aplication.validator.fieldExist.ValidateFieldsExistence;
@@ -19,34 +18,33 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class UserService implements
+public class UserServices implements
         ActivateUserUseCase,
-        CreateGeneralUserUseCase,
         DesactivateUserUseCase,
         FindUserByIdUseCase,
         FindAllActivatedUsersUseCase,
         FindAllUsersUseCase,
         UpdateUserUseCase,
         CompensationDeleteUserUseCase,
-        CreateUserWithNoPasswordUseCase,
-        SetUserPasswordUseCase
+        SetUserPasswordUseCase,
+        CreateUserFromOtherServicesUseCase,
+        CreateUserUseCase
 
 {
 
     private final UserAplicationMapper userAplicationMapper;
     private final EncryptPasswordPort encryptPasswordPort;
     private final ActivateUserPort activateUserPort;
-    private final CreateUserGeneralPort createUserGeneralPort;
+    private final CreateUserPort createUserPort;
     private final DesactivateUserPort desactivateUserPort;
     private final FindUserByIdPort findUserByIdPort;
-    private final SendUserRegisteredEventPort sendUserRegisteredEventPort;
     private final List<ValidateFieldsExistence> validateFieldsExistences;
     private final FindAllActivedUsersPort findAllActivedUsersPort;
     private final FindAllUsersPort findAllUsersPort;
     private final UpdateUserPort updateUserPort;
     private final DeleteUserPort deleteUserPort;
-    private final CreateUserWithNoPasswordPort createUserWithNoPasswordPort;
     private final SetUserPasswordPort setUserPasswordPort;
+    private final SendUserRegisteredEventPort sendUserRegisteredEventPort;
 
     @Override
     @Transactional
@@ -55,23 +53,39 @@ public class UserService implements
     }
 
 
+
+
     @Override
     @Transactional
-    public void executeCreateGeneralUser(CreateGenralUserWithRoleCommand createGenralUserWithRoleCommand) {
+    public UserResult executeCreateUserFromOtherServices(CreateUserCommand command) {
         validateFieldsExistences.forEach(v-> v.validateFieldsExistence(
-                createGenralUserWithRoleCommand.email(),
-                createGenralUserWithRoleCommand.username()
+                command.email(),
+                command.username()
         ));
 
-        User user = userAplicationMapper.createUserFromCreateGeneralUserCommandWithRole(createGenralUserWithRoleCommand);
-        String encryptedPassword = encryptPasswordPort.encryptPassword(createGenralUserWithRoleCommand.password());
+        User user = userAplicationMapper.createUserFromCreateUserCommandWithRole(command);
+        String encryptedPassword = encryptPasswordPort.encryptPassword(command.password());
 
 
-        createUserGeneralPort.createUser(user, encryptedPassword);
-        sendUserRegisteredEventPort.sendUserRegisteredEvent(UUID.randomUUID(), user.getCreatedAt(), createGenralUserWithRoleCommand);
-
+        return createUserPort.createUser(user, encryptedPassword);
     }
 
+    @Override
+    @Transactional
+    public UserResult executeCreateUserUseCase(CreateUserCommand command) {
+        validateFieldsExistences.forEach(v-> v.validateFieldsExistence(
+                command.email(),
+                command.username()
+        ));
+
+        User user = userAplicationMapper.createUserFromCreateUserCommandWithRole(command);
+        String encryptedPassword = encryptPasswordPort.encryptPassword(command.password());
+
+        UserResult createUserResult = createUserPort.createUser(user, encryptedPassword);
+
+        sendUserRegisteredEventPort.sendUserRegisteredEvent(createUserResult, user.getCreatedAt());
+        return createUserResult;
+    }
 
     @Override
     @Transactional
@@ -84,19 +98,6 @@ public class UserService implements
         updateUserPort.updateUser(encryptedPassword, authUserId, command);
     }
 
-    @Override
-    @Transactional
-    public void excuteCreateUserWithNoPassword(CreateUserWithNoPasswordCommand command) {
-        validateFieldsExistences.forEach(v-> v.validateFieldsExistence(
-                command.email(),
-                command.username()
-        ));
-
-        User user = userAplicationMapper.createUserFromCreateUserWhithNoPassword(command);
-
-        createUserWithNoPasswordPort.createUserWithNoPassword(user);
-
-    }
 
     @Override
     @Transactional

@@ -1,4 +1,4 @@
-package com.doctorservice.aplication.ports.out.persistence.specialty;
+package com.doctorservice.aplication.ports.out.specialty;
 
 import com.doctorservice.aplication.dto.commands.CreateSpecialtyCommand;
 

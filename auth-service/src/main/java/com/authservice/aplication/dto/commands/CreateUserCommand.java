@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 import java.util.Set;
 
-public record CreateGenralUserWithRoleCommand(
+public record CreateUserCommand(
         @NotBlank(message = "Username cannot be blank")
         String username,
 

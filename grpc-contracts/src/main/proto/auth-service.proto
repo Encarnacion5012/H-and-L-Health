@@ -7,9 +7,22 @@ option java_outer_classname = "AuthServiceProto";
 
 service AuthService{
   rpc SetUserPassword(SetUserPasswordRequest) returns (google.protobuf.Empty);
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
 }
 
 message SetUserPasswordRequest{
   string authUserId =1;
   string password =2;
+}
+
+message CreateUserRequest{
+  string username =1;
+  string email =2;
+  string password =3;
+  repeated int32 roleIds =4;
+  string profilePhoto =5;
+}
+
+message CreateUserResponse{
+  string auth_user_id=1;
 }

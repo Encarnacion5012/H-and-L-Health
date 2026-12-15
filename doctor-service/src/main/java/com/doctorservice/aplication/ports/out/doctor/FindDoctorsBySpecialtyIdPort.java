@@ -1,4 +1,4 @@
-package com.doctorservice.aplication.ports.out.persistence.doctor;
+package com.doctorservice.aplication.ports.out.doctor;
 
 import com.doctorservice.aplication.dto.commands.PageQueryCommand;
 import com.doctorservice.aplication.dto.results.DoctorResult;

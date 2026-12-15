@@ -1,4 +1,4 @@
-package com.doctorservice.aplication.ports.out.persistence.doctor;
+package com.doctorservice.aplication.ports.out.doctor;
 
 import com.doctorservice.domain.model.Doctor;
 

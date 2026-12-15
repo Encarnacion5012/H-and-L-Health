@@ -19,14 +19,19 @@ import java.util.UUID;
 public class UserController {
 
     private final ActivateUserUseCase activateUserUseCase;
-    private final CreateGeneralUserUseCase createGeneralUserUseCase;
     private final DesactivateUserUseCase desactivateUserUseCase;
     private final FindUserByIdUseCase findUserByIdUseCase;
     private final FindAllUsersUseCase findAllUsersUseCase;
     private final FindAllActivatedUsersUseCase findAllActivatedUsersUseCase;
     private final UpdateUserUseCase updateUserUseCase;
+    private final CreateUserUseCase createUserUseCase;
 
 
+    @PostMapping("/create")
+    public ResponseEntity<UserResult> createUser(@Valid @RequestBody CreateUserCommand command){
+        UserResult userResult = createUserUseCase.executeCreateUserUseCase(command);
+        return ResponseEntity.status(HttpStatus.CREATED).body(userResult);
+    }
 
     @PutMapping("/{id_user}/activate")
     public ResponseEntity<Void> activateUser(@PathVariable UUID id_user) {
@@ -34,12 +39,6 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-
-    @PostMapping("/create-general-user")
-    public ResponseEntity<Void> createGeneralUser(@Valid @RequestBody CreateGenralUserWithRoleCommand createGeneralUserWithRoleCommand){
-        createGeneralUserUseCase.executeCreateGeneralUser(createGeneralUserWithRoleCommand);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
-    }
 
     @PutMapping("/{id_user}/desactivate")
     public ResponseEntity<Void> desactivateUser(@PathVariable UUID id_user) {
