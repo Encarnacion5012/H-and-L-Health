@@ -1,17 +1,146 @@
 package com.doctorservice.infraestructure.adapter.out.persistence;
 
 import com.doctorservice.aplication.dto.commands.PageQueryCommand;
+import com.doctorservice.aplication.dto.results.DoctorResult;
+import com.doctorservice.aplication.dto.results.PageResult;
+import com.doctorservice.aplication.ports.out.doctor.*;
+import com.doctorservice.domain.model.Doctor;
+import com.doctorservice.domain.model.DoctorsSpecialty;
+import com.doctorservice.infraestructure.adapter.out.persistence.entity.DoctorEntity;
+import com.doctorservice.infraestructure.adapter.out.persistence.entity.DoctorScheduleEntity;
+import com.doctorservice.infraestructure.adapter.out.persistence.entity.SpecialtyEntity;
+import com.doctorservice.infraestructure.adapter.out.persistence.mapper.DoctorPersistenceMapper;
+import com.doctorservice.infraestructure.adapter.out.persistence.repository.DoctorRepository;
+import com.doctorservice.infraestructure.adapter.out.persistence.repository.DoctorScheduleRepository;
+import com.doctorservice.infraestructure.adapter.out.persistence.repository.SpecialtyRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
-public class DoctorPersistenceAdapter {
+public class DoctorPersistenceAdapter implements
+        CreateDoctorPort,
+        DeleteDoctorByIdPort,
+        FindAllDoctorsPort,
+        FindDoctorByIdPort,
+        FindDoctorBySpecialtyNamePort,
+        FindDoctorsBySpecialtyIdPort
+
+{
+
+    private final DoctorRepository doctorRepository;
+    private final SpecialtyRepository specialtyRepository;
+    private final DoctorScheduleRepository doctorScheduleRepository;
+    private final DoctorPersistenceMapper doctorPersistenceMapper;
 
 
+    @Override
+
+    public void createDoctor(Doctor doctor) {
+// 1. Buscar todas las especialidades en 1 sola consulta SQL (evita N+1)
+        Set<Integer> specialtyIds = doctor.getDoctorsSpecialties().stream()
+                .map(DoctorsSpecialty::getSpecialtyId)
+                .collect(Collectors.toSet());
+
+        Map<Integer, SpecialtyEntity> specialtiesById = specialtyRepository.findAllById(specialtyIds).stream()
+                .collect(Collectors.toMap(SpecialtyEntity::getSpecialtyId, Function.identity()));
+
+
+        if (specialtiesById.size() != specialtyIds.size()) {
+            Set<Integer> missingIds = new HashSet<>(specialtyIds);
+            missingIds.removeAll(specialtiesById.keySet());
+            throw new EntityNotFoundException("Specialties not found with IDs: " + missingIds);
+        }
+
+
+        DoctorEntity doctorEntity = doctorPersistenceMapper.toDoctorEntityFromDoctorDomain(doctor);
+        DoctorEntity savedDoctor = doctorRepository.save(doctorEntity);
+
+
+        doctor.getDoctorsSpecialties().forEach(ds -> {
+            SpecialtyEntity specialtyEntity = specialtiesById.get(ds.getSpecialtyId());
+            savedDoctor.addSpecialityHelper(specialtyEntity, ds.getAppointmentPrice());
+        });
+
+        if (doctor.getDoctorSchedules() != null && !doctor.getDoctorSchedules().isEmpty()) {
+            List<DoctorScheduleEntity> scheduleEntities = doctor.getDoctorSchedules().stream()
+                    .map(doctorPersistenceMapper::toDoctorScheduleEntityFromDoctorSchedule)
+                    .peek(savedDoctor::addScheduleHelper)
+                    .toList();
+
+            doctorScheduleRepository.saveAll(scheduleEntities);
+        }
+
+    }
+
+    @Override
+    public void deleteDoctorById(UUID doctorId) {
+        DoctorEntity doctorEntity = doctorRepository.findWithSpecialtiesByDoctorId(doctorId)
+                .orElseThrow(()-> new EntityNotFoundException("Doctor with id" + doctorId + " not found"));
+        doctorEntity.removeSpecialtyRelationship();
+
+        doctorRepository.delete(doctorEntity);
+    }
+
+    @Override
+    public PageResult<DoctorResult> findAllDoctor(PageQueryCommand pageQueryCommand) {
+
+        Pageable pageable = buildPageable(pageQueryCommand);
+
+        Page<DoctorEntity> doctorEntitiesPage = doctorRepository.findWithSpeciealtiesAndSchedulesAll(pageable);
+
+        return buildPageHelper(doctorEntitiesPage);
+
+
+    }
+
+    @Override
+    public DoctorResult findDoctorById(UUID doctorId) {
+        DoctorEntity doctorEntity = doctorRepository.findWithSpecialtiesByDoctorId(doctorId)
+                .orElseThrow(()-> new EntityNotFoundException("Doctor with id: " + doctorId + " not found"));
+        return doctorPersistenceMapper.fromDoctorEntityToDoctorResult(doctorEntity);
+    }
+
+    @Override
+    public PageResult<DoctorResult> findDoctorBySpecialtyName(String specialtyName, PageQueryCommand pageQueryCommand) {
+
+        Pageable pageable = buildPageable(pageQueryCommand);
+
+        Page<DoctorEntity> doctorEntitiesPage = doctorRepository.findWithSpeciealtiesAndSchedulesByDoctorSpecialties_Specialty_specialtyName(specialtyName, pageable);
+
+        return buildPageHelper(doctorEntitiesPage);
+
+    }
+
+    @Override
+    public PageResult<DoctorResult> findDoctorBySpecialtyId(Integer specialtyId, PageQueryCommand pageQueryCommand) {
+
+        Pageable pageable = buildPageable(pageQueryCommand);
+        Page<DoctorEntity> doctorEntitiesPage = doctorRepository.findfindWithSpeciealtiesAndSchedulesByDoctorSpecialties_Specialty_specialtyId(
+              specialtyId, pageable
+        );
+
+        return buildPageHelper(doctorEntitiesPage);
+    }
+
+
+    private PageResult<DoctorResult> buildPageHelper(Page<DoctorEntity> doctorEntitiesPage){
+        return new PageResult<>(
+                doctorEntitiesPage.map(doctorPersistenceMapper::fromDoctorEntityToDoctorResult).toList(),
+                doctorEntitiesPage.getNumber(),
+                doctorEntitiesPage.getSize(),
+                doctorEntitiesPage.getTotalElements(),
+                doctorEntitiesPage.getTotalPages()
+        );
+    }
 
     private Pageable buildPageable(PageQueryCommand query) {
         if (query.sortBy() == null || query.sortBy().isBlank()) {

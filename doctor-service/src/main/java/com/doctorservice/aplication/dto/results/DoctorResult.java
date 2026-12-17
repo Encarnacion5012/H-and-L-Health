@@ -11,6 +11,6 @@ public record DoctorResult (
         String phoneNumber,
         String licenseNumber,
         List<SchedueleResult> schedules,
-        List<SpecialtyResult> specialties
+        List<SpecialtyResultForDoctorResult> specialties
 ){
 }

@@ -3,10 +3,7 @@ package com.doctorservice.infraestructure.adapter.out.persistence.entity.doctorS
 import com.doctorservice.infraestructure.adapter.out.persistence.entity.DoctorEntity;
 import com.doctorservice.infraestructure.adapter.out.persistence.entity.SpecialtyEntity;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.math.BigDecimal;
 
@@ -15,11 +12,14 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+
 @Entity
 @Table(name = "doctors_specialties")
 public class DoctorSpecialtyEntity {
 
     @EmbeddedId
+    @EqualsAndHashCode.Include
     private DoctorSpecialtyId doctorSpecialtyId;
 
     @ManyToOne(fetch = FetchType.LAZY)

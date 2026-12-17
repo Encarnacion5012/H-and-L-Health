@@ -2,21 +2,16 @@ package com.doctorservice.infraestructure.adapter.out.persistence.entity;
 
 import com.doctorservice.infraestructure.adapter.out.persistence.entity.doctorSpecialty.DoctorSpecialtyEntity;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@EqualsAndHashCode
 
 
 @Entity
@@ -40,12 +35,15 @@ public class DoctorEntity {
     @Column(name = "phone_number")
     private String phoneNumber;
 
+    @Column(name = "license_number")
+    private String licenseNumber ;
+
     @OneToMany(mappedBy = "doctor", fetch = FetchType.LAZY)
-    private List<DoctorSpecialtyEntity> doctorSpecialties = new ArrayList<>();
+    private Set<DoctorSpecialtyEntity> doctorSpecialties = new HashSet<>();
 
 
     @OneToMany(mappedBy = "doctor", fetch = FetchType.LAZY)
-    private List<DoctorScheduleEntity> doctorSchedules = new ArrayList<>();
+    private Set<DoctorScheduleEntity> doctorSchedules = new HashSet<>();
 
     private boolean active;
 
@@ -59,7 +57,7 @@ public class DoctorEntity {
         }
 
         if (doctorSpecialties == null) {
-            doctorSpecialties = new ArrayList<>();
+            doctorSpecialties = new HashSet<>();
         }
 
         boolean alreadyAdded = doctorSpecialties.stream()
@@ -86,7 +84,7 @@ public class DoctorEntity {
         Objects.requireNonNull(schedule, "schedule cannot be null");
 
         if (doctorSchedules == null) {
-            doctorSchedules = new ArrayList<>();
+            doctorSchedules = new HashSet<>();
         }
 
         schedule.setDoctor(this);
@@ -94,6 +92,14 @@ public class DoctorEntity {
         if (!doctorSchedules.contains(schedule)) {
             doctorSchedules.add(schedule);
         }
+    }
+
+    public void removeSpecialtyRelationship(){
+        this.doctorSpecialties.forEach(ds-> {
+            if (ds.getSpecialty() != null) {
+                ds.getSpecialty().getDoctorSpecialties().remove(ds);
+            }
+        });
     }
 
 }

@@ -1,7 +1,7 @@
 package com.doctorservice.infraestructure.adapter.out.persistence.repository;
 
-import com.doctorservice.domain.model.DoctorSchedule;
+import com.doctorservice.infraestructure.adapter.out.persistence.entity.DoctorScheduleEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface DoctorScheduleRepository extends JpaRepository<DoctorSchedule, Long> {
+public interface DoctorScheduleRepository extends JpaRepository<DoctorScheduleEntity, Long> {
 }

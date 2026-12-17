@@ -1,10 +1,7 @@
 package com.doctorservice.infraestructure.adapter.out.persistence.entity.doctorSpecialty;
 
 import jakarta.persistence.Embeddable;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.io.Serializable;
 import java.util.UUID;
@@ -13,6 +10,7 @@ import java.util.UUID;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@EqualsAndHashCode
 
 @Embeddable
 public class DoctorSpecialtyId implements Serializable {

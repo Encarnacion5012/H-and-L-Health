@@ -48,10 +48,6 @@ public record CreateDoctorCommand(
 
         @Valid
         @NotEmpty(message = "At least one doctor schedule must be specified")
-        List<CreateDoctorScheduleCommand> doctorSchedules,
-
-        @NotNull(message = "Appointment price is required")
-        @DecimalMin(value = "0.0", inclusive = false, message = "Appointment price must be greater than zero")
-        BigDecimal appointmentPrice
+        List<CreateDoctorScheduleCommand> doctorSchedules
 ) {
 }
