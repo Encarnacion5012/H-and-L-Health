@@ -24,8 +24,8 @@ public class KafkaProducer implements SendUserRegisteredEventPort {
 
     private final KafkaTemplate<String, byte[]> kafkaTemplate;
 
-    @Value("${kafka.topics.user-registered:user-topic}")
-    private String userRegisteredTopic;
+
+    private final String userRegisteredTopic = "user-topic";
 
     @Override
     public void sendUserRegisteredEvent(UserResult userResult, Instant createdAt) {
