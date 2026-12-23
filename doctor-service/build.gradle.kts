@@ -22,6 +22,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("io.github.resilience4j:resilience4j-spring-boot3:2.3.0")
 
     implementation("com.github.f4b6a3:uuid-creator:6.1.0")
 
@@ -59,6 +60,7 @@ dependencies {
 
     implementation("com.blazebit:blaze-persistence-integration-spring-data-webmvc-jakarta")
     implementation("com.blazebit:blaze-persistence-integration-jackson-jakarta")
+
 
     // Testing
     testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")

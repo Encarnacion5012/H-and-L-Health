@@ -38,13 +38,26 @@ spring:
     client:
       channel:
         auth-service:
-          target: 'static://${DOCTOR_SERVICE_ADDRESS:127.0.0.1}:${DOCTOR_SERVICE_GRPC_PORT:9001}'
+          target: 'static://${AUTH_SERVICE_ADDRESS:127.0.0.1}:${AUTH_SERVICE_GRPC_PORT:9001}'
   threads:
     virtual:
       enabled: true
 server:
   port: ${SERVER_PORT:4002 }
 
+resilience4j:
+  circuitbreaker:
+    instances:
+      auth-service:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+
 app:
+  auth-service:
+    grpc:
+      timeout-seconds: ${AUTH_SERVICE_GRPC_TIMEOUT_SECONDS:3}
   jwt:
     public-key: ${PUBLICKEY_JWT:-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqZU6l9dUubr2Hw1w8UWL\nYM0Xt3/uhh0mHp6V6SIYBrxObgVDCnhT94DBfW/nqQD/hgsiErd8MnfVevsuSUjU\nGQ+17egEoWuI8rVycGdttCC7aqku3nJnj9DD7WDsg2UDQU3ncPqi0utPfVai8FWX\nfxyL6duJeV48WAxZ0jxuMRhyW8Tkq9Lev1V6G46sAJ1XXp1uoIwKksLXDQXFX7d9\n+82NnUSgh7h1pvqginyBObmcvd/J1drsnGmF8FhX4zV78oRq03URtnPFaQmGpLDw\nZOgF9kwzSbAYcWP/I/hBIm+Xr27ZM14CxW1iWRa3yHHt6a+5YOLxrND9BXZ/VIlt\nDwIDAQAB\n-----END PUBLIC KEY-----\n}

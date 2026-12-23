@@ -1,10 +1,8 @@
 package com.doctorservice.infraestructure.adapter.out.persistence;
 
-import com.doctorservice.aplication.dto.commands.CreateSpecialtyCommand;
 import com.doctorservice.aplication.dto.commands.PageQueryCommand;
 import com.doctorservice.aplication.dto.results.PageResult;
 import com.doctorservice.aplication.dto.results.SpecialtyResult;
-import com.doctorservice.aplication.dto.results.SpecialtyResultForDoctorResult;
 import com.doctorservice.aplication.ports.out.specialty.CreateSpecialtyPort;
 import com.doctorservice.aplication.ports.out.specialty.FindAllSpecialtiesPort;
 import com.doctorservice.domain.model.Specialty;
@@ -42,7 +40,7 @@ public class SpecialtyPersistenceAdapter implements CreateSpecialtyPort, FindAll
 
 
 
-        return new PageResult<SpecialtyResult>(
+        return new PageResult<>(
                 specialties.getContent(),
                 specialties.getNumber(),
                 specialties.getSize(),
