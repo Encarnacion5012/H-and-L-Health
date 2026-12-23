@@ -17,6 +17,7 @@ message UserEvent{
     UserCreationFailedEvent userCreationFailed = 7;
     CreateUserEvent createUser = 8;
     DesactivateUserEvent deactivateUser =9;
+    CompensationCreateProfileEvent compensationCreateProfile = 10;
 
   }
 }
@@ -67,6 +68,10 @@ message UserCreationFailedEvent{
 }
 
 message DesactivateUserEvent{
+  string authUserId =1;
+}
+
+message CompensationCreateProfileEvent{
   string authUserId =1;
 }
 
