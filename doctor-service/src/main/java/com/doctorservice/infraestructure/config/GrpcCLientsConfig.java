@@ -10,7 +10,7 @@ public class GrpcCLientsConfig {
 
     @Bean
     public AuthServiceGrpc.AuthServiceBlockingStub authServiceBlockingStub(GrpcChannelFactory channelFactory){
-        return AuthServiceGrpc.newBlockingStub(channelFactory.createChannel("auth-service"));
+        return AuthServiceGrpc.newBlockingStub(channelFactory.createChannel("auth-service")).withInterceptors(new BearerTokenPropagationInterceptor());
 
     }
 }

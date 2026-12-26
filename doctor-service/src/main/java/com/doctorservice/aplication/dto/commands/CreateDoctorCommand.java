@@ -9,9 +9,6 @@ import java.util.UUID;
 
 public record CreateDoctorCommand(
 
-        @NotNull(message = "Auth user ID cannot be null")
-        UUID authUserId,
-
         @NotBlank(message = "Personal ID is required")
         String personalId,
 

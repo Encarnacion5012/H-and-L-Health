@@ -8,17 +8,26 @@ import com.authservice.aplication.dto.commands.CreateUserCommand;
 import com.authservice.aplication.dto.results.UserResult;
 import com.authservice.aplication.port.in.CreateUserFromOtherServicesUseCase;
 import com.authservice.aplication.port.in.SetUserPasswordUseCase;
+import com.authservice.domain.exception.DuplicatedResourceException;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.protobuf.Empty;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.grpc.server.service.GrpcService;
+
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 
 @GrpcService
@@ -28,6 +37,8 @@ public class AuthGrpcServer extends AuthServiceGrpc.AuthServiceImplBase {
 
     private final SetUserPasswordUseCase setUserPasswordUseCase;
     private final CreateUserFromOtherServicesUseCase createUserFromOtherServicesUseCase;
+    private final Validator validator;
+    private  final ObjectMapper objectMapper;
 
     @Override
     public void setUserPassword(SetUserPasswordRequest request, StreamObserver<Empty> responseObserver) {
@@ -119,14 +130,6 @@ public class AuthGrpcServer extends AuthServiceGrpc.AuthServiceImplBase {
         log.info("gRPC request received to create user: username={}, email={}, roleIds={}",
                 username, email, roleIds);
 
-        if (username.isBlank() || email.isBlank() || password.isBlank() || roleIds.isEmpty()) {
-            log.warn("Invalid CreateUserRequest for username={}: missing required fields", username);
-            responseObserver.onError(Status.INVALID_ARGUMENT
-                    .withDescription("username, email, password, and at least one role_id are required")
-                    .asRuntimeException());
-            return;
-        }
-
         try {
             String profilePhoto = request.getProfilePhoto().isBlank() ? null : request.getProfilePhoto();
 
@@ -137,6 +140,12 @@ public class AuthGrpcServer extends AuthServiceGrpc.AuthServiceImplBase {
                     new HashSet<>(roleIds),
                     profilePhoto
             );
+
+            Set<ValidationError> validationErrors = toValidationErrors(validator.validate(createUserCommand));
+            if (!validationErrors.isEmpty()) {
+                sendInvalidArgument(responseObserver, validationErrors);
+                return;
+            }
 
             UserResult createUserResult = createUserFromOtherServicesUseCase.executeCreateUserFromOtherServices(createUserCommand);
 
@@ -158,29 +167,42 @@ public class AuthGrpcServer extends AuthServiceGrpc.AuthServiceImplBase {
             log.info("User successfully created via gRPC: authUserId={}, username={}",
                     createUserResult.authUserId(), username);
 
+        } catch (DuplicatedResourceException ex) {
+            log.warn("Duplicate {} rejected while creating auth user", ex.getField());
+            sendStructuredError(
+                    responseObserver,
+                    Status.ALREADY_EXISTS,
+                    "Resource already exists",
+                    Set.of(new ValidationError(ex.getField(), ex.getMessage()))
+            );
+
         } catch (DataIntegrityViolationException ex) {
             log.warn("Duplicate user or constraint violation via gRPC for username={}, email={}: {}",
                     username, email, ex.getMessage());
-            responseObserver.onError(Status.ALREADY_EXISTS
-                    .withDescription("Username or email is already registered")
-                    .withCause(ex)
-                    .asRuntimeException());
+            sendStructuredError(
+                    responseObserver,
+                    Status.ALREADY_EXISTS,
+                    "Username or email is already registered",
+                    Set.of(new ValidationError("request", "Username or email is already registered"))
+            );
 
         } catch (EntityNotFoundException ex) {
             log.warn("Referenced resource not found while creating user via gRPC for username={}: {}",
                     username, ex.getMessage());
-            responseObserver.onError(Status.NOT_FOUND
-                    .withDescription(ex.getMessage())
-                    .withCause(ex)
-                    .asRuntimeException());
+            sendInvalidArgument(responseObserver, Set.of(new ValidationError(
+                    "roleIds",
+                    "One or more supplied role IDs do not exist"
+            )));
 
-        } catch (IllegalArgumentException | ConstraintViolationException ex) {
-            log.warn("Validation failed while creating user via gRPC for username={}: {}",
-                    username, ex.getMessage());
-            responseObserver.onError(Status.INVALID_ARGUMENT
-                    .withDescription(ex.getMessage())
-                    .withCause(ex)
-                    .asRuntimeException());
+        } catch (ConstraintViolationException ex) {
+            sendInvalidArgument(responseObserver, toValidationErrors(ex.getConstraintViolations()));
+
+        } catch (IllegalArgumentException ex) {
+            log.warn("Validation failed while creating user via gRPC: {}", ex.getMessage());
+            sendInvalidArgument(responseObserver, Set.of(new ValidationError(
+                    validationField(ex.getMessage()),
+                    ex.getMessage()
+            )));
 
         } catch (Exception ex) {
             log.error("Unexpected internal error creating user via gRPC for username={}, email={}",
@@ -188,6 +210,88 @@ public class AuthGrpcServer extends AuthServiceGrpc.AuthServiceImplBase {
             responseObserver.onError(Status.INTERNAL
                     .withDescription("An unexpected internal error occurred while creating user")
                     .asRuntimeException());
+        }
+    }
+
+    private void sendInvalidArgument(
+            StreamObserver<CreateUserResponse> responseObserver,
+            Set<ValidationError> errors
+    ) {
+        sendStructuredError(responseObserver, Status.INVALID_ARGUMENT, "Request validation failed", errors);
+    }
+
+    private void sendStructuredError(
+            StreamObserver<CreateUserResponse> responseObserver,
+            Status status,
+            String message,
+            Set<ValidationError> errors
+    ) {
+        log.warn("gRPC request validation failed with errors={}", errors);
+        try {
+            List<Map<String, String>> serializedErrors = errors.stream()
+                    .map(error -> Map.of(
+                            "field", error.field(),
+                            "message", error.message()
+                    ))
+                    .toList();
+
+            String description = objectMapper.writeValueAsString(Map.of(
+                    "code", status.getCode().name(),
+                    "message", message,
+                    "errors", serializedErrors
+            ));
+            responseObserver.onError(status
+                    .withDescription(description)
+                    .asRuntimeException());
+        } catch (JsonProcessingException ex) {
+            log.error("Could not serialize gRPC validation errors", ex);
+            responseObserver.onError(Status.INTERNAL
+                    .withDescription("Could not encode request validation errors")
+                    .asRuntimeException());
+        }
+    }
+
+    private static Set<ValidationError> toValidationErrors(
+            Set<? extends ConstraintViolation<?>> violations
+    ) {
+        Set<ValidationError> errors = new TreeSet<>();
+        violations.forEach(violation -> errors.add(new ValidationError(
+                violation.getPropertyPath().toString(),
+                violation.getMessage()
+        )));
+        return errors;
+    }
+
+    private static String validationField(String message) {
+        if (message == null) {
+            return "request";
+        }
+        String lowerCaseMessage = message.toLowerCase();
+        if (lowerCaseMessage.contains("email")) {
+            return "email";
+        }
+        if (lowerCaseMessage.contains("username")) {
+            return "username";
+        }
+        if (lowerCaseMessage.contains("password")) {
+            return "password";
+        }
+        if (lowerCaseMessage.contains("role")) {
+            return "roleIds";
+        }
+        return "request";
+    }
+
+    private record ValidationError(String field, String message) implements Comparable<ValidationError> {
+        private ValidationError {
+            field = (field == null || field.isBlank()) ? "request" : field;
+            message = (message == null || message.isBlank()) ? "Invalid value" : message;
+        }
+
+        @Override
+        public int compareTo(ValidationError other) {
+            int fieldComparison = field.compareTo(other.field);
+            return fieldComparison != 0 ? fieldComparison : message.compareTo(other.message);
         }
     }
 }

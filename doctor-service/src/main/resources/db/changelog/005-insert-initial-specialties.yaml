@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005
+      author: estainlin
+      changes:
+        - sql:
+            dbms: postgresql
+            sql: |
+              INSERT INTO specialties (specialty_name, description)
+              VALUES
+                ('Cardiology', 'Diagnosis and treatment of heart and cardiovascular conditions.'),
+                ('Dermatology', 'Medical care for skin, hair, and nail conditions.'),
+                ('Endocrinology', 'Diagnosis and treatment of hormonal and metabolic disorders.'),
+                ('Family Medicine', 'Comprehensive primary care for patients of all ages.'),
+                ('Gastroenterology', 'Diagnosis and treatment of digestive system disorders.'),
+                ('Gynecology', 'Medical care for the female reproductive system.'),
+                ('Internal Medicine', 'Prevention, diagnosis, and treatment of adult diseases.'),
+                ('Neurology', 'Diagnosis and treatment of disorders of the nervous system.'),
+                ('Ophthalmology', 'Medical and surgical care for eye conditions.'),
+                ('Orthopedics', 'Diagnosis and treatment of musculoskeletal conditions.'),
+                ('Pediatrics', 'Medical care for infants, children, and adolescents.'),
+                ('Psychiatry', 'Diagnosis and treatment of mental health conditions.')
+              ON CONFLICT (specialty_name) DO NOTHING;

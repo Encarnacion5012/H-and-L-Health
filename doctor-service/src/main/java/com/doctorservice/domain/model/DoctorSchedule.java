@@ -43,7 +43,7 @@ public class DoctorSchedule {
         LocalTime limitEndTime = LocalTime.of(16,0);
 
         if (endTime.isAfter(limitEndTime)) {
-            throw new IllegalArgumentException("End time has to be before 16 Am");
+            throw new IllegalArgumentException("End time has to be before 16 Pm");
         }
 
         return endTime;

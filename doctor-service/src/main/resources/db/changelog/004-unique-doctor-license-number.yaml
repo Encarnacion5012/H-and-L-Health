@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004
+      author: estainlin
+      preConditions:
+        - dbms:
+            type: postgresql
+      changes:
+        - createIndex:
+            indexName: idx_doctors_license_number
+            unique: true
+            tableName: doctors
+            columns:
+              - column:
+                  name: license_number

@@ -2,7 +2,7 @@ package com.doctorservice.aplication.ports.in.doctor;
 
 import java.util.UUID;
 
-public interface DesactivateUserUseCase {
+public interface DesactivateDoctorUseCase {
 
     void executeDesactivateUser(UUID authUserId);
 }

@@ -15,6 +15,7 @@ import user_events.UserEvent;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.ExecutionException;
 
 @Slf4j
 @Component
@@ -89,11 +90,20 @@ public class KafkaProducer implements SendDesactivateUserEventPort, SendDoctorPr
     }
 
     private void publish(String key, UserEvent event) {
-        kafkaTemplate.send(USER_TOPIC, key, event.toByteArray())
-                .whenComplete((result, exception) -> {
-                    if (exception != null) {
-                        log.error("Failed to publish user event with eventId={}", event.getEventId(), exception);
-                    }
-                });
+        try {
+            kafkaTemplate.send(USER_TOPIC, key, event.toByteArray()).get();
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(
+                    "Interrupted while publishing user event with eventId=" + event.getEventId(),
+                    exception
+            );
+        } catch (ExecutionException exception) {
+            log.error("Failed to publish user event with eventId={}", event.getEventId(), exception.getCause());
+            throw new IllegalStateException(
+                    "Failed to publish user event with eventId=" + event.getEventId(),
+                    exception.getCause()
+            );
+        }
     }
 }

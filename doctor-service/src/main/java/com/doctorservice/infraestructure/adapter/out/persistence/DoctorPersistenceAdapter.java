@@ -32,7 +32,8 @@ public class DoctorPersistenceAdapter implements
         FindAllDoctorsPort,
         FindDoctorByIdPort,
         FindDoctorBySpecialtyNamePort,
-        FindDoctorsBySpecialtyIdPort
+        FindDoctorsBySpecialtyIdPort,
+        LicenseNumberExistsPort
 
 {
 
@@ -41,6 +42,10 @@ public class DoctorPersistenceAdapter implements
     private final DoctorScheduleRepository doctorScheduleRepository;
     private final DoctorPersistenceMapper doctorPersistenceMapper;
 
+    @Override
+    public boolean existsByLicenseNumber(String licenseNumber) {
+        return doctorRepository.existsByLicenseNumber(licenseNumber);
+    }
 
     @Override
 

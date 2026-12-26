@@ -7,6 +7,9 @@ import com.doctorservice.domain.model.Doctor;
 import com.doctorservice.domain.model.DoctorSchedule;
 import com.doctorservice.domain.model.DoctorsSpecialty;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+import java.util.UUID;
 
 @Mapper(componentModel = "spring")
 public interface DoctorAplicationMapper {
@@ -14,5 +17,6 @@ public interface DoctorAplicationMapper {
 
     DoctorsSpecialty toDoctorsSpecialtyFromCreateDoctorSpecialtyCommand(CreateDoctorSpecialtyCommand command);
 
-    Doctor toDoctorFromCreateDoctorCommand(CreateDoctorCommand command);
+    @Mapping(target = "authUserId", source = "authUserId")
+    Doctor toDoctorFromCreateDoctorCommand(CreateDoctorCommand command, UUID authUserId);
 }

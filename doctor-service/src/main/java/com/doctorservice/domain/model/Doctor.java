@@ -36,7 +36,7 @@ public class Doctor {
     }
 
     private UUID validateAuthUserId(UUID authUserId) {
-        if (this.authUserId == null) {
+        if (authUserId == null) {
             throw new IllegalArgumentException("authUserId cannot be null");
         }
         return authUserId;

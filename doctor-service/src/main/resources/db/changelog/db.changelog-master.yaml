@@ -5,3 +5,7 @@ databaseChangeLog:
       file: db/changelog/002-create-index.yaml
   - include:
       file: db/changelog/003-alter-table-doctor-add-colunm-active.yaml
+  - include:
+      file: db/changelog/004-unique-doctor-license-number.yaml
+  - include:
+      file: db/changelog/005-insert-initial-specialties.yaml

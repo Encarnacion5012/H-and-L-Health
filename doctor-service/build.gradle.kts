@@ -9,7 +9,6 @@ version = "0.0.1-SNAPSHOT"
 description = "doctor-service"
 
 val mapstructVersion = "1.6.3"
-val blazePersistenceVersion = "1.6.20"
 
 dependencies {
     // Spring Boot Starters
@@ -43,23 +42,6 @@ dependencies {
     implementation("org.mapstruct:mapstruct:$mapstructVersion")
     annotationProcessor("org.projectlombok:lombok-mapstruct-binding:0.2.0")
     annotationProcessor("org.mapstruct:mapstruct-processor:$mapstructVersion")
-
-    // Blaze-Persistence (Core, Hibernate 7.1, Spring Data 4 & Entity Views)
-    implementation(platform("com.blazebit:blaze-persistence-bom:$blazePersistenceVersion"))
-    annotationProcessor(platform("com.blazebit:blaze-persistence-bom:$blazePersistenceVersion"))
-
-    implementation("com.blazebit:blaze-persistence-core-api-jakarta")
-    runtimeOnly("com.blazebit:blaze-persistence-core-impl-jakarta")
-    runtimeOnly("com.blazebit:blaze-persistence-integration-hibernate-7.1")
-    implementation("com.blazebit:blaze-persistence-integration-spring-data-4.0")
-
-    implementation("com.blazebit:blaze-persistence-entity-view-api-jakarta")
-    runtimeOnly("com.blazebit:blaze-persistence-entity-view-impl-jakarta")
-    implementation("com.blazebit:blaze-persistence-integration-entity-view-spring-6.0")
-    annotationProcessor("com.blazebit:blaze-persistence-entity-view-processor-jakarta:$blazePersistenceVersion")
-
-    implementation("com.blazebit:blaze-persistence-integration-spring-data-webmvc-jakarta")
-    implementation("com.blazebit:blaze-persistence-integration-jackson-jakarta")
 
 
     // Testing
