@@ -135,22 +135,23 @@ public class DoctorService implements
     }
 
     @Override
-    public void executebFindDoctorById(UUID doctorId) {
-
+    public DoctorResult executebFindDoctorById(UUID doctorId) {
+       return findDoctorByIdPort.findDoctorById(doctorId);
     }
 
     @Override
-    public PageResult<SpecialtyResultForDoctorResult> executeFindBySpecialtyId(int specialtyId, PageQueryCommand pageQueryCommand) {
-        return null;
+    public PageResult<DoctorResult> executeFindBySpecialtyId(int specialtyId, PageQueryCommand pageQueryCommand) {
+        return findDoctorsBySpecialtyIdPort.findDoctorBySpecialtyId(specialtyId, pageQueryCommand);
     }
 
     @Override
     public PageResult<DoctorResult> executeFindDoctorBySpecialtyName(String specialtyName, PageQueryCommand pageQueryCommand) {
-        return null;
+        return findDoctorBySpecialtyNamePort.findDoctorBySpecialtyName(specialtyName, pageQueryCommand);
     }
 
     @Override
     public ValidateDoctorScheduleResult executeValidateScheduleUse(ValidateDoctorScheduleCommand command) {
+        DoctorResult doctor = findDoctorByIdPort.findDoctorById(command.doctorId());
         return null;
     }
 }
