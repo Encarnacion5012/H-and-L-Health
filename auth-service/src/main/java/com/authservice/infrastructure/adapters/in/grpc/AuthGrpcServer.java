@@ -3,10 +3,13 @@ package com.authservice.infrastructure.adapters.in.grpc;
 import auth_service.AuthServiceGrpc;
 import auth_service.CreateUserRequest;
 import auth_service.CreateUserResponse;
+import auth_service.GetUserEmailByAuthUserIdRequest;
+import auth_service.GetUserEmailByAuthUserIdResponse;
 import auth_service.SetUserPasswordRequest;
 import com.authservice.aplication.dto.commands.CreateUserCommand;
 import com.authservice.aplication.dto.results.UserResult;
 import com.authservice.aplication.port.in.CreateUserFromOtherServicesUseCase;
+import com.authservice.aplication.port.in.FindUserEmailByAuthUserIdUseCase;
 import com.authservice.aplication.port.in.SetUserPasswordUseCase;
 import com.authservice.domain.exception.DuplicatedResourceException;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -37,6 +40,7 @@ public class AuthGrpcServer extends AuthServiceGrpc.AuthServiceImplBase {
 
     private final SetUserPasswordUseCase setUserPasswordUseCase;
     private final CreateUserFromOtherServicesUseCase createUserFromOtherServicesUseCase;
+    private final FindUserEmailByAuthUserIdUseCase findUserEmailByAuthUserIdUseCase;
     private final Validator validator;
     private  final ObjectMapper objectMapper;
 
@@ -209,6 +213,58 @@ public class AuthGrpcServer extends AuthServiceGrpc.AuthServiceImplBase {
                     username, email, ex);
             responseObserver.onError(Status.INTERNAL
                     .withDescription("An unexpected internal error occurred while creating user")
+                    .asRuntimeException());
+        }
+    }
+
+    @Override
+    public void getUserEmailByAuthUserId(
+            GetUserEmailByAuthUserIdRequest request,
+            StreamObserver<GetUserEmailByAuthUserIdResponse> responseObserver
+    ) {
+        if (request == null || request.getAuthUserId().isBlank()) {
+            log.warn("Invalid GetUserEmailByAuthUserIdRequest: authUserId is blank");
+            responseObserver.onError(Status.INVALID_ARGUMENT
+                    .withDescription("auth_user_id is required")
+                    .asRuntimeException());
+            return;
+        }
+
+        String rawAuthUserId = request.getAuthUserId();
+        final UUID authUserId;
+        try {
+            authUserId = UUID.fromString(rawAuthUserId);
+        } catch (IllegalArgumentException ex) {
+            log.warn("Invalid UUID format in GetUserEmailByAuthUserIdRequest");
+            responseObserver.onError(Status.INVALID_ARGUMENT
+                    .withDescription("auth_user_id must be a valid UUID")
+                    .asRuntimeException());
+            return;
+        }
+
+        try {
+            String email = findUserEmailByAuthUserIdUseCase.executeFindUserEmailByAuthUserId(authUserId);
+            GetUserEmailByAuthUserIdResponse response = GetUserEmailByAuthUserIdResponse.newBuilder()
+                    .setEmail(email)
+                    .build();
+
+            responseObserver.onNext(response);
+            responseObserver.onCompleted();
+            log.info("Successfully retrieved email for authUserId={}", authUserId);
+        } catch (EntityNotFoundException ex) {
+            log.warn("User not found while retrieving email for authUserId={}", authUserId);
+            responseObserver.onError(Status.NOT_FOUND
+                    .withDescription("User not found for the supplied auth_user_id")
+                    .asRuntimeException());
+        } catch (IllegalArgumentException ex) {
+            log.warn("Invalid auth_user_id while retrieving user email: {}", ex.getMessage());
+            responseObserver.onError(Status.INVALID_ARGUMENT
+                    .withDescription(ex.getMessage())
+                    .asRuntimeException());
+        } catch (Exception ex) {
+            log.error("Unexpected error retrieving email for authUserId={}", authUserId, ex);
+            responseObserver.onError(Status.INTERNAL
+                    .withDescription("An unexpected internal error occurred while retrieving user email")
                     .asRuntimeException());
         }
     }

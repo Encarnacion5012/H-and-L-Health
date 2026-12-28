@@ -1,6 +1,7 @@
 package com.doctorservice.infraestructure.adapter.out.persistence.entity;
 
 import com.doctorservice.infraestructure.adapter.out.persistence.entity.doctorSpecialty.DoctorSpecialtyEntity;
+import com.doctorservice.infraestructure.adapter.out.persistence.entity.doctorSpecialty.DoctorSpecialtyId;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -73,6 +74,9 @@ public class DoctorEntity {
         }
 
         DoctorSpecialtyEntity doctorSpecialtyEntity = new DoctorSpecialtyEntity();
+        doctorSpecialtyEntity.setDoctorSpecialtyId(
+                new DoctorSpecialtyId(doctorId, specialty.getSpecialtyId())
+        );
         doctorSpecialtyEntity.setDoctor(this);
         doctorSpecialtyEntity.setSpecialty(specialty);
         doctorSpecialtyEntity.setAppointmentPrice(appointmentPrice);

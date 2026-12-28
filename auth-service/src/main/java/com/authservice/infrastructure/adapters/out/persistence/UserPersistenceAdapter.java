@@ -20,6 +20,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -29,6 +30,7 @@ public class UserPersistenceAdapter implements
         CreateUserPort,
         DesactivateUserPort,
         FindUserByIdPort,
+        FindUserEmailByAuthUserIdPort,
         ActivateUserPort,
         ExistUserByEmailPort,
         ExistUserByUsernamePort,
@@ -92,6 +94,11 @@ public class UserPersistenceAdapter implements
 
 
         return userPersistenceMapper.fromUserEntityToUserResult(userEntity);
+    }
+
+    @Override
+    public Optional<String> findEmailByAuthUserId(UUID authUserId) {
+        return userRepository.findEmailByAuthUserId(authUserId);
     }
 
     @Override

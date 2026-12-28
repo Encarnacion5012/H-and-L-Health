@@ -9,6 +9,7 @@ import com.authservice.aplication.port.out.persistense.users.*;
 import com.authservice.aplication.port.out.security.EncryptPasswordPort;
 import com.authservice.aplication.validator.fieldExist.ValidateFieldsExistence;
 import com.authservice.domain.model.User;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,7 +29,8 @@ public class UserServices implements
         CompensationDeleteUserUseCase,
         SetUserPasswordUseCase,
         CreateUserFromOtherServicesUseCase,
-        CreateUserUseCase
+        CreateUserUseCase,
+        FindUserEmailByAuthUserIdUseCase
 
 {
 
@@ -38,6 +40,7 @@ public class UserServices implements
     private final CreateUserPort createUserPort;
     private final DesactivateUserPort desactivateUserPort;
     private final FindUserByIdPort findUserByIdPort;
+    private final FindUserEmailByAuthUserIdPort findUserEmailByAuthUserIdPort;
     private final List<ValidateFieldsExistence> validateFieldsExistences;
     private final FindAllActivedUsersPort findAllActivedUsersPort;
     private final FindAllUsersPort findAllUsersPort;
@@ -122,6 +125,14 @@ public class UserServices implements
     @Override
     public UserResult executeFindUserById(UUID id_user) {
         return findUserByIdPort.findById(id_user);
+    }
+
+    @Override
+    public String executeFindUserEmailByAuthUserId(UUID authUserId) {
+        return findUserEmailByAuthUserIdPort.findEmailByAuthUserId(authUserId)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "User not found for authUserId: " + authUserId
+                ));
     }
 
     @Override

@@ -2,6 +2,8 @@ package com.authservice.infrastructure.adapters.out.persistence.repository;
 
 import com.authservice.aplication.dto.commands.PageQueryCommand;
 import com.authservice.infrastructure.adapters.out.persistence.entity.UserEntity;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +20,9 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
 
     Optional<UserEntity> findByAuthUserIdAndActiveFalse(UUID authUserId);
     Optional<UserEntity> findByAuthUserIdAndActiveTrue(UUID authUserId);
+
+    @Query("select user.email from UserEntity user where user.authUserId = :authUserId")
+    Optional<String> findEmailByAuthUserId(@Param("authUserId") UUID authUserId);
 
     Page<UserEntity> findAllByActiveTrue(Pageable pageable);
 

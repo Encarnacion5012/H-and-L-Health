@@ -3,16 +3,16 @@ package com.doctorservice.aplication.service;
 import com.doctorservice.aplication.dto.commands.CreateDoctorCommand;
 import com.doctorservice.aplication.dto.commands.PageQueryCommand;
 import com.doctorservice.aplication.dto.commands.ValidateDoctorScheduleCommand;
-import com.doctorservice.aplication.dto.results.DoctorResult;
-import com.doctorservice.aplication.dto.results.PageResult;
-import com.doctorservice.aplication.dto.results.SpecialtyResultForDoctorResult;
-import com.doctorservice.aplication.dto.results.ValidateDoctorScheduleResult;
+import com.doctorservice.aplication.dto.results.*;
 import com.doctorservice.aplication.mapper.DoctorAplicationMapper;
 import com.doctorservice.aplication.ports.in.doctor.*;
+import com.doctorservice.aplication.ports.out.FindUserEmailByAuthUserIdPort;
 import com.doctorservice.aplication.ports.out.doctor.*;
 import com.doctorservice.aplication.ports.out.user.CreateAuthUserPort;
 import com.doctorservice.aplication.ports.out.user.SendCompensationCreateProfileEvent;
+import com.doctorservice.aplication.validator.validateSchedule.IValidateDoctorSchedule;
 import com.doctorservice.domain.model.Doctor;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -50,6 +50,9 @@ public class DoctorService implements
     private final CreateAuthUserPort createAuthUserPort;
     private final SendCompensationCreateProfileEvent compensationCreateProfileEvent;
     private final DoctorAplicationMapper doctorAplicationMapper;
+    private final FindByDoctorAndSpecialtyIdPort findByDoctorAndSpecialtyIdPort;
+    private final IValidateDoctorSchedule validateDoctorSchedule;
+    private final FindUserEmailByAuthUserIdPort findUserEmailByAuthUserIdPort;
 
 
 
@@ -151,7 +154,22 @@ public class DoctorService implements
 
     @Override
     public ValidateDoctorScheduleResult executeValidateScheduleUse(ValidateDoctorScheduleCommand command) {
-        DoctorResult doctor = findDoctorByIdPort.findDoctorById(command.doctorId());
-        return null;
+        DoctorResult doctor = findByDoctorAndSpecialtyIdPort.findByDoctorIdAndSpecialtyId(command.doctorId(), command.specialtyId());
+
+        SchedueleResult validatedSchedule = validateDoctorSchedule.validateDoctorSchedule(doctor.schedules(), command);
+        SpecialtyResultForDoctorResult specialtyResult = doctor.specialties().stream()
+                .filter(s -> Objects.equals(s.specialtyId(), command.specialtyId()))
+                .findFirst()
+                .orElseThrow(()-> new EntityNotFoundException("Specialty not found"));
+
+        String email = findUserEmailByAuthUserIdPort.getEmailByAuthUserId(doctor.authUserId());
+
+        return new ValidateDoctorScheduleResult(
+                doctor.name() + " " + doctor.lastName(),
+                specialtyResult.specialtyName(),
+                specialtyResult.appointmentPrice(),
+                validatedSchedule.appointment_duration(),
+                email
+        );
     }
 }

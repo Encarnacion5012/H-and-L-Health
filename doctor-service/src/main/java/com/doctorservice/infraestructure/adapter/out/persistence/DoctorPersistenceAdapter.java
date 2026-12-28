@@ -9,6 +9,7 @@ import com.doctorservice.domain.model.DoctorsSpecialty;
 import com.doctorservice.infraestructure.adapter.out.persistence.entity.DoctorEntity;
 import com.doctorservice.infraestructure.adapter.out.persistence.entity.DoctorScheduleEntity;
 import com.doctorservice.infraestructure.adapter.out.persistence.entity.SpecialtyEntity;
+import com.doctorservice.infraestructure.adapter.out.persistence.repository.DoctorSpeciltyRepository;
 import com.doctorservice.infraestructure.adapter.out.persistence.mapper.DoctorPersistenceMapper;
 import com.doctorservice.infraestructure.adapter.out.persistence.repository.DoctorRepository;
 import com.doctorservice.infraestructure.adapter.out.persistence.repository.DoctorScheduleRepository;
@@ -33,11 +34,13 @@ public class DoctorPersistenceAdapter implements
         FindDoctorByIdPort,
         FindDoctorBySpecialtyNamePort,
         FindDoctorsBySpecialtyIdPort,
-        LicenseNumberExistsPort
+        LicenseNumberExistsPort,
+        FindByDoctorAndSpecialtyIdPort
 
 {
 
     private final DoctorRepository doctorRepository;
+    private final DoctorSpeciltyRepository doctorSpeciltyRepository;
     private final SpecialtyRepository specialtyRepository;
     private final DoctorScheduleRepository doctorScheduleRepository;
     private final DoctorPersistenceMapper doctorPersistenceMapper;
@@ -74,6 +77,7 @@ public class DoctorPersistenceAdapter implements
             SpecialtyEntity specialtyEntity = specialtiesById.get(ds.getSpecialtyId());
             savedDoctor.addSpecialityHelper(specialtyEntity, ds.getAppointmentPrice());
         });
+        doctorSpeciltyRepository.saveAll(savedDoctor.getDoctorSpecialties());
 
         if (doctor.getDoctorSchedules() != null && !doctor.getDoctorSchedules().isEmpty()) {
             List<DoctorScheduleEntity> scheduleEntities = doctor.getDoctorSchedules().stream()
@@ -119,7 +123,7 @@ public class DoctorPersistenceAdapter implements
 
         Pageable pageable = buildPageable(pageQueryCommand);
 
-        Page<DoctorEntity> doctorEntitiesPage = doctorRepository.findWithSpeciealtiesAndSchedulesByDoctorSpecialties_Specialty_specialtyName(specialtyName, pageable);
+        Page<DoctorEntity> doctorEntitiesPage = doctorRepository.findWithSpeciealtiesAndSchedulesByDoctorSpecialtyName(specialtyName, pageable);
 
         return buildPageHelper(doctorEntitiesPage);
 
@@ -129,13 +133,19 @@ public class DoctorPersistenceAdapter implements
     public PageResult<DoctorResult> findDoctorBySpecialtyId(Integer specialtyId, PageQueryCommand pageQueryCommand) {
 
         Pageable pageable = buildPageable(pageQueryCommand);
-        Page<DoctorEntity> doctorEntitiesPage = doctorRepository.findfindWithSpeciealtiesAndSchedulesByDoctorSpecialties_Specialty_specialtyId(
+        Page<DoctorEntity> doctorEntitiesPage = doctorRepository.findfindWithSpeciealtiesAndSchedulesByDoctorSpecialtyId(
               specialtyId, pageable
         );
 
         return buildPageHelper(doctorEntitiesPage);
     }
 
+    @Override
+    public DoctorResult findByDoctorIdAndSpecialtyId(UUID doctorId, Integer specialtyId) {
+        DoctorEntity doctorEntity = doctorRepository.findfindWithSpeciealtiesAndSchedulesByDoctorAndSpecialtyId(specialtyId, doctorId)
+                .orElseThrow(()-> new EntityNotFoundException("Doctor not found whit id: " + doctorId + " and specialty id: " + specialtyId));
+        return doctorPersistenceMapper.fromDoctorEntityToDoctorResult(doctorEntity);
+    }
 
     private PageResult<DoctorResult> buildPageHelper(Page<DoctorEntity> doctorEntitiesPage){
         return new PageResult<>(
@@ -160,4 +170,5 @@ public class DoctorPersistenceAdapter implements
 
         return PageRequest.of(query.page(), query.size(), Sort.by(direction, query.sortBy()));
     }
+
 }

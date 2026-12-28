@@ -3,6 +3,9 @@ package com.doctorservice.infraestructure.adapter.out.grpc;
 import auth_service.AuthServiceGrpc;
 import auth_service.CreateUserRequest;
 import auth_service.CreateUserResponse;
+import auth_service.GetUserEmailByAuthUserIdRequest;
+import auth_service.GetUserEmailByAuthUserIdResponse;
+import com.doctorservice.aplication.ports.out.FindUserEmailByAuthUserIdPort;
 import com.doctorservice.aplication.ports.out.user.CreateAuthUserPort;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
@@ -13,12 +16,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class AuthServiceGrpcClient implements CreateAuthUserPort {
+public class AuthServiceGrpcClient implements CreateAuthUserPort, FindUserEmailByAuthUserIdPort {
 
     private final AuthServiceGrpc.AuthServiceBlockingStub authServiceBlockingStub;
     private final CircuitBreaker circuitBreaker;
@@ -61,6 +65,39 @@ public class AuthServiceGrpcClient implements CreateAuthUserPort {
             throw ex;
         } catch (RuntimeException ex) {
             log.error("Auth service gRPC request failed with {}", ex.getClass().getSimpleName());
+            throw ex;
+        }
+    }
+
+    @Override
+    public String getEmailByAuthUserId(UUID authUserId) {
+        if (authUserId == null) {
+            throw new IllegalArgumentException("authUserId must not be null");
+        }
+
+        GetUserEmailByAuthUserIdRequest request = GetUserEmailByAuthUserIdRequest.newBuilder()
+                .setAuthUserId(authUserId.toString())
+                .build();
+
+        log.info("Retrieving user email from auth service");
+        try {
+            return circuitBreaker.executeSupplier(() -> {
+                GetUserEmailByAuthUserIdResponse response = authServiceBlockingStub
+                        .withDeadlineAfter(timeoutSeconds, TimeUnit.SECONDS)
+                        .getUserEmailByAuthUserId(request);
+                if (response == null || response.getEmail() == null || response.getEmail().isBlank()) {
+                    throw new IllegalStateException("Auth service returned an empty user email");
+                }
+                return response.getEmail();
+            });
+        } catch (CallNotPermittedException ex) {
+            log.warn("Auth service circuit breaker is open; email lookup was rejected");
+            throw ex;
+        } catch (StatusRuntimeException ex) {
+            log.error("Auth service email lookup failed with status {}", ex.getStatus().getCode());
+            throw ex;
+        } catch (RuntimeException ex) {
+            log.error("Auth service email lookup failed with {}", ex.getClass().getSimpleName());
             throw ex;
         }
     }

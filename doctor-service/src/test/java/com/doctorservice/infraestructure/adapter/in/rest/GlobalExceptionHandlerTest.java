@@ -3,6 +3,7 @@ package com.doctorservice.infraestructure.adapter.in.rest;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import jakarta.persistence.EntityNotFoundException;
+import com.doctorservice.domain.exception.ValidateScheduleException;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -84,5 +85,29 @@ class GlobalExceptionHandlerTest {
         assertEquals(HttpStatus.NOT_FOUND.value(), problem.getStatus());
         assertEquals("Resource not found", problem.getTitle());
         assertEquals("Doctor with id 123 not found", problem.getDetail());
+    }
+
+    @Test
+    void mapsScheduleValidationExceptionToBadRequestProblemDetail() {
+        ProblemDetail problem = exceptionHandler.handleValidateSchedule(
+                new ValidateScheduleException("Doctor does not have schedule for this day")
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST.value(), problem.getStatus());
+        assertEquals("Invalid doctor schedule", problem.getTitle());
+        assertEquals("Doctor does not have schedule for this day", problem.getDetail());
+    }
+
+    @Test
+    void mapsGrpcNotFoundToNotFoundProblemDetail() {
+        StatusRuntimeException exception = Status.NOT_FOUND
+                .withDescription("User not found for the supplied auth_user_id")
+                .asRuntimeException();
+
+        ProblemDetail problem = exceptionHandler.handleGrpcFailure(exception);
+
+        assertEquals(HttpStatus.NOT_FOUND.value(), problem.getStatus());
+        assertEquals("Auth service request failed", problem.getTitle());
+        assertEquals("User not found for the supplied auth_user_id", problem.getDetail());
     }
 }

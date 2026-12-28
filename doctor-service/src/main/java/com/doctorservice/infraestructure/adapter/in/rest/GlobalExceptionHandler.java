@@ -3,6 +3,7 @@ package com.doctorservice.infraestructure.adapter.in.rest;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
+import com.doctorservice.domain.exception.ValidateScheduleException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -75,6 +76,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         String fallbackDetail = description == null || description.isBlank()
                 ? "The auth service could not process the request."
                 : description;
+        if (description == null || description.isBlank()) {
+            return problem(httpStatus, title, fallbackDetail);
+        }
         try {
             GrpcErrorPayload payload = objectMapper.readValue(description, GrpcErrorPayload.class);
             String detail = payload.message() == null || payload.message().isBlank()
@@ -112,6 +116,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ProblemDetail handleInvalidArgument(IllegalArgumentException ex) {
         log.warn("Invalid doctor request: {}", ex.getMessage());
         return problem(HttpStatus.BAD_REQUEST, "Invalid request", ex.getMessage());
+    }
+
+    @ExceptionHandler(ValidateScheduleException.class)
+    public ProblemDetail handleValidateSchedule(ValidateScheduleException ex) {
+        log.warn("Doctor schedule validation failed: {}", ex.getMessage());
+        String detail = ex.getMessage() == null || ex.getMessage().isBlank()
+                ? "The requested appointment time is outside the doctor's schedule."
+                : ex.getMessage();
+        return problem(HttpStatus.BAD_REQUEST, "Invalid doctor schedule", detail);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

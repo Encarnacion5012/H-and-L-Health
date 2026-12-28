@@ -3,7 +3,6 @@ package com.doctorservice.infraestructure.adapter.out.persistence.repository;
 import com.doctorservice.infraestructure.adapter.out.persistence.entity.DoctorEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -34,8 +33,8 @@ public interface DoctorRepository extends JpaRepository<DoctorEntity, UUID> {
     @Query(value = """
     SELECT DISTINCT d FROM DoctorEntity d
         LEFT JOIN FETCH d.doctorSpecialties ds
-        LEFT JOIN FETCH ds.specialty
-        LEFT JOIN FETCH d.doctorSchedules 
+        LEFT JOIN FETCH ds.specialty s
+        LEFT JOIN FETCH d.doctorSchedules dsc
     """)
     Page<DoctorEntity>findAll(Pageable pageable);
 
@@ -47,7 +46,7 @@ public interface DoctorRepository extends JpaRepository<DoctorEntity, UUID> {
         WHERE s.specialtyName =:specialtyName  
             
     """)
-    Page<DoctorEntity>findWithSpeciealtiesAndSchedulesByDoctorSpecialties_Specialty_specialtyName(@Param("specialtyName") String specialtyName, Pageable pageable);
+    Page<DoctorEntity> findWithSpeciealtiesAndSchedulesByDoctorSpecialtyName(@Param("specialtyName") String specialtyName, Pageable pageable);
 
     @Query(value = """
     SELECT DISTINCT d FROM DoctorEntity d
@@ -57,5 +56,15 @@ public interface DoctorRepository extends JpaRepository<DoctorEntity, UUID> {
         WHERE s.specialtyId =:specialtyId  
             
     """)
-    Page<DoctorEntity>findfindWithSpeciealtiesAndSchedulesByDoctorSpecialties_Specialty_specialtyId(@Param("specialtyId") Integer specialtyId, Pageable pageable);
+    Page<DoctorEntity> findfindWithSpeciealtiesAndSchedulesByDoctorSpecialtyId(@Param("specialtyId") Integer specialtyId, Pageable pageable);
+
+    @Query(value = """
+    SELECT d FROM DoctorEntity d
+        LEFT JOIN FETCH d.doctorSpecialties ds
+        LEFT JOIN FETCH ds.specialty s
+        LEFT JOIN FETCH d.doctorSchedules 
+        WHERE  d.doctorId=:doctorId AND s.specialtyId =:specialtyId
+            
+    """)
+    Optional<DoctorEntity> findfindWithSpeciealtiesAndSchedulesByDoctorAndSpecialtyId(@Param("specialtyId") Integer specialtyId, @Param("doctorId") UUID doctorId);
 }
